@@ -70,6 +70,10 @@ run = "node herdr-app/sync-lib.mjs"
 description = "Check that herdr-app/_lib copies and mods.json are in sync"
 run = "node herdr-app/sync-lib.mjs --check"
 
+[tasks.herdr-new-mod]
+description = "Scaffold a new herdr-app panel or popup mod"
+run = "bash herdr-app/new-mod.sh"
+
 [tasks.herdr-test]
 description = "Check herdr-app sync, run node tests, and check mod loading"
 shell = "bash -c"
