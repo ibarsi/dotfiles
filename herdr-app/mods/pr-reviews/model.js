@@ -8,13 +8,7 @@ export const isBot = (login) => BOT_LOGINS.has((login ?? "").replace(/\[bot\]$/,
 
 export const who = (comment) => comment?.author?.login ?? "deleted user";
 
-export function timeAgo(iso, now = Date.now()) {
-  const minutes = Math.floor((now - new Date(iso).getTime()) / 60000);
-  if (!(minutes >= 1)) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
-  return `${Math.floor(minutes / 1440)}d ago`;
-}
+export const agentName = (agent) => agent?.tab_name || agent?.title || agent?.address || "agent";
 
 export function prStatus(pr) {
   if (pr.state === "MERGED") return { label: "Merged", color: "ansi5" };
@@ -155,7 +149,6 @@ export const QUERY = `query($owner: String!, $name: String!, $number: Int!) {
       reviewThreads(last: 50) { nodes { id path line isResolved isOutdated comments(last: 100) { nodes { databaseId body url createdAt diffHunk author { login } pullRequestReview { databaseId } } } } }
     }
   }
-  viewer { login }
 }`;
 
 // The GraphQL answer, reshaped into what every function above expects: a plain
