@@ -1,14 +1,17 @@
-// node --test herdr-app/mods/deploys/parse.test.mjs
+// node --test herdr-app/mods/deploys/model/parse.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseComment, parseApps, reconcileLive, summarize, isUnhealthy, isFailed } from "./parse.js";
+import {
+  parseComment,
+  reconcileLive,
+  summarize,
+  isUnhealthy,
+  isFailed,
+  remoteNamespace,
+  remoteApp,
+  conditionLines,
+} from "./parse.js";
 
-// A real `gh pr view <n> --json comments` body (PR 5598, trimmed of nothing):
-// backtick-wrapped names, a nested "Recorded services" <details> inside
-// platform's own <details open>, a blocking stage with a trailing annotation,
-// a non-link ordinal-prefixed stage line, and a nested "Commands and labels"
-// section with its own tables — the bug this file guards against leaked that
-// section's "| Label | Effect |" rows in as two fake targets.
 const COMMENT = `<!-- branch-deploy-status -->
 ### Branch Deploy — 🔄 1 of 2 targets progressing
 
@@ -141,8 +144,6 @@ test("isFailed is only broken stages, not ones still settling", () => {
   for (const s of ["Healthy", "Ready", "Progressing", "Missing 0/72", "Missing", "Unknown", "Suspended", "Torn down", undefined]) assert.equal(isFailed(s), false, String(s));
 });
 
-// PR 5762: the sync workflow gave up ("Sync failed 3 times") but ArgoCD
-// converged afterwards, and the Recorded services list flagged a tag mismatch.
 const STALE = `<!-- branch-deploy-status -->
 ### Branch Deploy — ❌ 1 of 1 targets need attention
 
@@ -171,10 +172,6 @@ const allLive = () => ({ [PARENT]: live("Healthy"), [`${PARENT}-mesh`]: live("He
 test("surfaces ⚠️ Recorded-services lines as issues, links and backticks stripped", () => {
   assert.deepEqual(parseComment(STALE).targets[0].issues, ["inf-temporal recorded a2a276e, running branch-5762-0ceffd76"]);
   assert.deepEqual(parseComment(COMMENT).targets[0].issues, []);
-});
-
-test("parseApps reads the three-column kubectl output and skips short lines", () => {
-  assert.deepEqual(parseApps("a  Healthy  Synced\nb  Degraded  OutOfSync\n\nbad line\n"), { a: live("Healthy"), b: { health: "Degraded", sync: "OutOfSync" } });
 });
 
 test("a failed bot status is overridden when ArgoCD has converged", () => {
@@ -246,4 +243,20 @@ test("no note without live data, so an unverified bot status reads as such", () 
   const tg = parseComment(STALE).targets[0];
   reconcileLive(tg, {}, PARENT);
   assert.equal(tg.note, undefined);
+});
+
+test("remoteNamespace and remoteApp map platform to bnk and other targets by name", () => {
+  assert.equal(remoteNamespace("platform", 42), "bnk-pr-42");
+  assert.equal(remoteNamespace("docs", 42), "docs-pr-42");
+  assert.equal(remoteApp("platform", 42), "max1-dev-us-gcp-e4-bnk-pr-42");
+  assert.equal(remoteApp("docs", 42), "max1-dev-us-gcp-e4-docs-pr-42");
+});
+
+test("conditionLines formats and clips ArgoCD conditions", () => {
+  const long = "x".repeat(450);
+  assert.deepEqual(
+    conditionLines({ status: { conditions: [{ type: "ComparisonError", message: long }, { type: "SyncError", message: "boom" }] } }),
+    [`ComparisonError: ${"x".repeat(400)}…`, "SyncError: boom"],
+  );
+  assert.deepEqual(conditionLines({}), []);
 });

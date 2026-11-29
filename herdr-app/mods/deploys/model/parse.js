@@ -1,14 +1,10 @@
-// Parses the `<!-- branch-deploy-status -->` bot comment (see gh/aliases.yml's `bd`
-// alias) into a source-neutral shape a panel can render without knowing where it
-// came from:
-//   { name, summary, targets: [{ name, status, waves, links, stages }] }
-//   stages: [{ name, status, app, server }]
+// Parses the `<!-- branch-deploy-status -->` bot comment into a source-neutral
+// shape: { name, summary, targets: [{ name, status, waves, links, stages }] }.
 // No imports, so it runs in the mod and under `node --test`.
 
 const HEALTHY = new Set(["Healthy", "Ready", "Torn down"]);
 export const isUnhealthy = (status) => !HEALTHY.has(status);
-// Failed, not merely unhealthy: Progressing, Missing (a stage not created yet
-// mid-deploy, "Missing 0/72") and Unknown are still settling, not broken.
+// Failed, not merely unhealthy: Progressing, Missing and Unknown are still settling.
 export const isFailed = (status) => /degraded|fail|error|timed out/i.test(status ?? "");
 
 const cleanStatus = (s) => s.replace(/^[^\p{L}]+/u, "").trim();
@@ -23,8 +19,6 @@ function parseLinks(cell) {
 }
 
 function parseStageLine(line) {
-  // A trailing annotation (the bot adds "← blocking" to the stage holding up
-  // the rest) can follow the status parens, so this doesn't anchor on $.
   let m = /^-\s*(?:\d+\.\s*)?\[`([^`]+)`\]\(([^)]+)\)\s*\(([^)]+)\)/.exec(line);
   if (m) {
     const [, name, url, status] = m;
@@ -36,9 +30,6 @@ function parseStageLine(line) {
   return null;
 }
 
-// Depth-aware: a target's own <details> (its stage list) nests a second
-// <details> (the "Recorded services" list, 30+ entries the panel ignores),
-// and a naive non-greedy match would stop at that inner block's close.
 function topLevelDetailsBlocks(body) {
   const tag = /<details[^>]*>|<\/details>/g;
   const blocks = [];
@@ -59,9 +50,6 @@ const stripNestedDetails = (s) => s.replace(/<details[^>]*>[\s\S]*?<\/details>/g
 
 function parseTargets(body) {
   const rows = [];
-  // [^|\n] (not [^|]): a bare negated class matches newlines too, which let
-  // this glue unrelated lines together into fake 5-column rows — a later
-  // "| Label | Effect |" legend table parsed as two bogus deploy targets.
   const tableRow = /^\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|\s*$/gm;
   let m;
   while ((m = tableRow.exec(body))) {
@@ -74,9 +62,6 @@ function parseTargets(body) {
   return rows.map((row, i) => ({ ...row, stages: (blocks[i] ?? "").split("\n").map(parseStageLine).filter(Boolean), issues: parseIssues(raw[i] ?? "") }));
 }
 
-// The nested "Recorded services" list flags a service whose live pods run a
-// different image than the one recorded with a leading ⚠️; the rest of that
-// list is noise for the panel.
 function parseIssues(block) {
   return block.split("\n")
     .map((l) => /^-\s*⚠️\s*(.+)$/.exec(l)?.[1])
@@ -90,36 +75,31 @@ export function parseComment(body) {
   return { name: "Branch deploy", summary: title?.[1]?.trim() ?? "", targets: parseTargets(body) };
 }
 
-// `kubectl get applications -o custom-columns=N:..,H:..,S:..` (no headers) -> { name: { health, sync } }.
-export function parseApps(stdout) {
-  return Object.fromEntries(stdout.split("\n").map((l) => l.trim().split(/\s+/)).filter((c) => c[0] && c.length >= 3).map(([n, h, s]) => [n, { health: h, sync: s }]));
-}
-
-// The bot comment only updates when the deploy workflow writes it, so a sync
-// that failed its retries stays "Sync failed" after ArgoCD converges on its
-// own, and an image-mismatch notice outlives the rollout that fixed it.
-// ArgoCD is the truth: stage health always follows it, a failed target whose
-// apps are all Synced and Healthy is shown Healthy, and its stale image
-// notices are dropped.
 export function reconcileLive(target, apps, parentApp) {
   const live = (app) => (app ? apps[app] : undefined);
   const ok = (a) => live(a)?.health === "Healthy" && live(a)?.sync === "Synced";
-  // Health alone hides a stage ArgoCD can't sync or even diff (sync Unknown after a ComparisonError).
   for (const s of target.stages) if (live(s.app)) s.status = live(s.app).sync === "Synced" ? live(s.app).health : `${live(s.app).health} · ${live(s.app).sync}`;
   const watched = [parentApp, ...target.stages.map((s) => s.app)].filter(Boolean);
   const converged = watched.length > 0 && target.stages.every((s) => s.app || !isUnhealthy(s.status)) && watched.every(ok);
   if (isFailed(target.status) && converged) target.status = "Healthy";
   if (converged && target.issues?.length) target.issues = [];
-  // Marks a failure as current rather than a stale bot comment; absent when ArgoCD couldn't be read.
   const stuck = target.stages.filter((s) => live(s.app) && !ok(s.app)).map((s) => s.name);
   if (isFailed(target.status) && stuck.length) target.note = `Live ArgoCD confirms it: ${stuck.join(", ")} not Synced and Healthy`;
 }
 
-// The bot's own title line ("❌ 1 of 2 targets need attention") goes stale
-// the same way a target's status does, one level up — recompute it from
-// targets already reconciled against live ArgoCD.
 export function summarize(targets) {
   const bad = targets.filter((tg) => isFailed(tg.status)).length;
   if (!bad) return "✅ All targets healthy";
   return `❌ ${bad} of ${targets.length} target${targets.length === 1 ? "" : "s"} need attention`;
 }
+
+export const remoteNamespace = (target, pr) => (target === "platform" ? `bnk-pr-${pr}` : `${target}-pr-${pr}`);
+
+export const remoteApp = (target, pr) =>
+  target === "platform" ? `max1-dev-us-gcp-e4-bnk-pr-${pr}` : `max1-dev-us-gcp-e4-${target}-pr-${pr}`;
+
+// ArgoCD conditions explaining why a sync cannot happen, clipped to 400 chars.
+export const conditionLines = (data) =>
+  (data?.status?.conditions ?? []).map(
+    (c) => `${c.type}: ${c.message.length > 400 ? `${c.message.slice(0, 400)}…` : c.message}`,
+  );

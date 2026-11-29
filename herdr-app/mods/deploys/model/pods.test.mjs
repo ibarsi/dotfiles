@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { podProblems, parsePodLines } from "./pods.js";
+import { podProblems, parsePodLines, podsError } from "./pods.js";
 
 const pod = (name, status) => ({ metadata: { name }, status });
 const running = (restartCount = 0, lastState = {}) => ({ phase: "Running", containerStatuses: [{ name: "app", restartCount, state: { running: {} }, lastState }] });
@@ -60,4 +60,12 @@ test("template lines parse back into what podProblems reads", () => {
     { name: "stuck", reason: "Unschedulable", restarts: 0, container: null },
     { name: "evicted", reason: "Evicted", restarts: 0, container: null },
   ] });
+});
+
+test("podsError classifies missing context, expired login, missing tools, and generic stderr", () => {
+  assert.equal(podsError("no-context\n", "omen", "/repo"), "No kube context for this cluster on omen");
+  assert.equal(podsError("Reauthentication failed", null, "/repo"), "GKE auth expired on this computer: run gcloud auth login");
+  assert.equal(podsError("No version is set for shim: kubectl", "omen", "/repo"), "kubectl or gke-gcloud-auth-plugin not available on omen (in /repo)");
+  assert.equal(podsError("line1\nconnection refused", null, null), "Could not list pods: connection refused");
+  assert.equal(podsError("", null, null), "Could not list pods");
 });

@@ -1,4 +1,4 @@
-// node --test herdr-app/mods/deploys/local.test.mjs
+// node --test herdr-app/mods/deploys/model/local.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { branchSuffix, bankInstance, bankNamespace, parentAppName } from "./local.js";

@@ -1,13 +1,16 @@
-// Small visual building blocks shared by the Deploys panel's render(), kept
-// separate so render() reads as layout, not styling. Values in, elements out.
+// GENERATED from herdr-app/lib/ui.js. Edit the source, then run mise run herdr-sync.
+// Shared UI tokens and building blocks for Herdr mods.
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { theme } from "herdr";
 
-export const TEXT = { badge: 10, caption: 11, small: 12, body: 13 };
+export const TEXT = { badge: 10, caption: 11, small: 12, tab: 12.8, body: 13 };
 export const SPIN_MS = 900;
 
-export const Icon = (name, size = 14) => svg(`mods/deploys/${name}.svg`).size(size).flex_none();
+// Color with a two-hex-digit alpha appended, or null unless it is plain #rrggbb.
+export const alpha = (color, aa) => (/^#[0-9a-f]{6}$/i.test(color ?? "") ? color + aa : null);
+
+export const Icon = (path, size = 14) => svg(path).size(size).flex_none();
 
 export function Panel(id) {
   const t = theme();
@@ -26,19 +29,17 @@ export function Badge(text, color) {
     .text_size(TEXT.badge).text_color(color ?? t.muted).child(String(text));
 }
 
-// `color` picks out the icon like the spaces sidebar's PR/review chips: its
-// own colour at rest, that colour's tint behind it on hover, pointer always.
-export function IconButton({ id, icon, label, onClick, disabled = false, spinning = false, color }) {
+export function IconButton({ id, icon, label, onClick, disabled = false, spinning = false, small = false, color }) {
   const t = theme();
-  return div().id(id).size(26).flex_none().flex().items_center().justify_center().rounded(6)
+  const sz = small ? 13 : 15;
+  return div().id(id).size(small ? 22 : 26).flex_none().flex().items_center().justify_center().rounded(6)
     .text_color(color ?? t.dim).accessibility_label(label).tooltip(label)
     .when(!disabled, (el) => el.cursor_pointer()
-      .hover((s) => (color ? s.bg(`${color.slice(0, 7)}2e`) : s.bg(t.hover).text_color(t.foreground)))
+      .hover((s) => (color ? s.bg(alpha(color, "2e") ?? t.hover) : s.bg(t.hover).text_color(t.foreground)))
       .on_click((_e, cx) => { cx.stop_propagation(); onClick(cx); }))
-    .child(spinning ? svg("mods/workspace-chrome/spinner.svg").size(15).flex_none().spin(SPIN_MS) : Icon(icon, 15));
+    .child(spinning ? svg("mods/workspace-chrome/spinner.svg").size(sz).flex_none().spin(SPIN_MS) : Icon(icon, sz));
 }
 
-// A one-line clickable row, the unit a target or a stage renders as.
 export function Row({ id, onClick }) {
   const t = theme();
   return h_flex().id(id).min_h(28).flex_none().px(8).py(4).gap(6).items_center().rounded(7)
@@ -54,7 +55,8 @@ export function Chevron(open) {
 export function Link({ id, label, onClick }) {
   const t = theme();
   return div().id(id).text_size(TEXT.small).text_color(t.ansi4).cursor_pointer()
-    .hover((s) => s.text_color(t.foreground).underline()).on_click((_e, cx) => { cx.stop_propagation(); onClick(cx); }).child(label);
+    .hover((s) => s.text_color(t.foreground).underline())
+    .on_click((_e, cx) => { cx.stop_propagation(); onClick(cx); }).child(label);
 }
 
 export function CodeBlock(text) {
@@ -65,13 +67,12 @@ export function CodeBlock(text) {
 
 export function Message(text, error = false) {
   const t = theme();
-  return div().flex_none().p(10).text_size(TEXT.small).text_color(error ? t.ansi1 : t.dim).child(text);
+  return div().flex_none().p(10).text_size(TEXT.small).whitespace_normal().text_color(error ? t.ansi1 : t.dim).child(text);
 }
 
-// Waiting for the whole panel: fills the content area below the header.
 export function Busy(label) {
   const t = theme();
-  return v_flex().id("deploys-busy").flex_1().min_h(0).gap(8).items_center().justify_center()
+  return v_flex().id("panel-busy").flex_1().min_h(0).gap(8).items_center().justify_center()
     .text_size(TEXT.small).text_color(t.dim)
     .child(svg("mods/workspace-chrome/spinner.svg").size(18).flex_none().spin(SPIN_MS)).child(label);
 }
