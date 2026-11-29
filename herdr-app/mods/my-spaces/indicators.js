@@ -128,7 +128,7 @@ function publishTargets(targets) {
   const json = JSON.stringify(targets);
   if (json === publishedTargets) return;
   publishedTargets = json;
-  setShared("deploys.targets", targets);
+  setShared("spaces.info", targets);
 }
 
 // The app can start this mod more than once (a layout switch plus a layout file

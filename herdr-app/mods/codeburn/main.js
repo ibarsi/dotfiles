@@ -287,7 +287,7 @@ export default class CodeBurn extends View {
       if (d.local) continue;
       for (const p of d.payload?.current?.topProjects ?? []) repos.set(p.name, (repos.get(p.name) ?? 0) + p.cost);
     }
-    const targets = shared("deploys.targets");
+    const targets = shared("spaces.info");
     const activeId = spaces().find((s) => s.active)?.id;
     const spacesResult = buildSpaces({ targets, activeId, byBranch: current.byBranch ?? [], agents: agentsList, repos, rangeCost: current.cost ?? 0 });
 

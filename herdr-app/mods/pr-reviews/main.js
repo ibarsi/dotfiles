@@ -5,6 +5,7 @@
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { spaces, layout, shared, theme } from "herdr";
+import { spaceInfo } from "./_lib/panel.js";
 import { fetchPR, requestReviewAgain as apiRequestReviewAgain } from "./reads.js";
 import { overviewMethods } from "./overview.js";
 import { conversationMethods } from "./conversation.js";
@@ -51,9 +52,7 @@ class PrReviews extends View {
   }
 
   target() {
-    const id = spaces().find((s) => s.active)?.id;
-    if (!id) return null;
-    return (shared("deploys.targets") ?? {})[id] ?? null;
+    return spaceInfo();
   }
 
   tick(cx) {

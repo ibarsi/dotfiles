@@ -7,6 +7,7 @@
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { exec, run, spaces, panes, terminals, agents, theme, shared, setShared, layout } from "herdr";
+import { spaceInfo } from "./_lib/panel.js";
 import { parseComment, parseApps, reconcileLive, summarize, isFailed } from "./parse.js";
 import { branchSuffix, bankInstance, bankNamespace, parentAppName, LOCAL_CONTEXT, LOCAL_CHILD_GROUPS } from "./local.js";
 import { podProblems, parsePodLines, POD_TEMPLATE } from "./pods.js";
@@ -154,9 +155,7 @@ export default class Deploys extends View {
   }
 
   target() {
-    const id = spaces().find((s) => s.active)?.id;
-    if (!id) return null;
-    return (shared("deploys.targets") ?? {})[id] ?? null;
+    return spaceInfo();
   }
 
   tick(cx) {
