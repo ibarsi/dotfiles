@@ -1,7 +1,7 @@
-// node --test herdr-app/mods/search/search.test.mjs
+// node --test herdr-app/mods/search/model.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { words, match, search, snippet, lineKind } from "./search.js";
+import { words, match, search, snippet, lineKind } from "./model.js";
 
 const e = (o) => ({ address: "t1", name: "", cwd: "", screen: "", scrollback: "", ...o });
 

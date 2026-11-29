@@ -1,20 +1,12 @@
-// Matching core for the search popup (main.js). No imports, plain substring
-// matching only (never a RegExp built from user input, so "a.b(" matches
-// literally instead of throwing or matching as a pattern). Tested with
-// node --test herdr-app/mods/search/search.test.mjs
+// Matching core for the search popup. No herdr or gpui imports.
+// Tested with `node --test herdr-app/mods/search/model.test.mjs`.
 
-// Rank order: a hit's field is the weakest-matching word's field, so a name
-// match always outranks a screen match, which always outranks scrollback.
-// FIELDS is checked in this order, so a word present in both "screen" and
-// "scrollback" (hc read --lines includes the screen in its history) is
-// reported as "screen", never double-counted as "scrollback".
 export const FIELDS = ["name", "cwd", "screen", "scrollback"];
 
 export function words(query) {
   return query.toLowerCase().split(/\s+/).filter(Boolean);
 }
 
-// First (lowest-rank) field of `entry` containing `word`, case-insensitive.
 function bestField(entry, word) {
   for (let rank = 0; rank < FIELDS.length; rank++) {
     const text = entry[FIELDS[rank]] ?? "";
@@ -24,8 +16,6 @@ function bestField(entry, word) {
   return null;
 }
 
-// The first line of `text` containing `word`, trimmed to `width` chars
-// centered on the hit so a 10k-char minified line doesn't become one giant row.
 export function snippet(text, word, width = 120) {
   if (!text) return null;
   const w = word.toLowerCase();
@@ -47,9 +37,6 @@ function clip(line, at, len, width) {
   return { line: prefix + line.slice(start, end) + suffix, at: at - start + prefix.length, len };
 }
 
-// Every word in `query` must appear somewhere in `entry`; the hit's field and
-// rank come from the weakest word (the one found in the worst field), and its
-// snippet highlights that word.
 export function match(entry, query) {
   const ws = words(query);
   if (ws.length === 0) return null;
@@ -68,8 +55,6 @@ export function match(entry, query) {
   return { address: entry.address, field: worst.field, rank: worst.rank, line: snip.line, at: snip.at, len: snip.len };
 }
 
-// Hits sorted by rank (name first, scrollback last), input order within a rank.
-// An empty/whitespace-only query lists every entry, by name, in input order.
 export function search(entries, query) {
   if (words(query).length === 0) {
     return entries.map((e) => ({ address: e.address, field: FIELDS[0], rank: 0, line: e.name, at: 0, len: 0 }));
@@ -77,11 +62,6 @@ export function search(entries, query) {
   return entries.map((e) => match(e, query)).filter(Boolean).sort((a, b) => a.rank - b.rank);
 }
 
-// hc read strips ANSI entirely (no escape codes survive, and the mod API has
-// no per-cell color), so the preview panel can't reproduce real terminal
-// colors. This is a readability heuristic over the plain text instead: shapes
-// common in shell output, not real syntax highlighting. Order matters — a
-// diff line always wins over an incidental "error"/"ok" substring in it.
 export function lineKind(line) {
   const s = line.trim();
   if (/^\+(?!\+\+)/.test(s)) return "add";
