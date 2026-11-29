@@ -1,12 +1,12 @@
 {
-  "git_revision": "c93ea4da03f369ec4d93ef1217ac5050e9b724dc",
-  "source_hash": "87071311a42d",
+  "git_revision": "b905452de15aa517be534e096e222b73ae74e2b7",
+  "source_hash": "b3a7ade21a17",
   "stats": {
     "aliases": 70,
     "functions": 46,
     "git": 56,
     "features": 26,
-    "tasks": 17,
+    "tasks": 20,
     "bootstrap_links": 15,
     "brews": 37,
     "casks": 26,
@@ -1567,6 +1567,14 @@
       "source": "mise.toml"
     },
     {
+      "name": "herdr-new-mod",
+      "description": "Scaffold a new herdr-app panel or popup mod",
+      "run": [
+        "bash herdr-app/new-mod.sh"
+      ],
+      "source": "mise.toml"
+    },
+    {
       "name": "herdr-settings-check",
       "description": "Check herdr-app settings.macos.json and settings.linux.json match apart from zoom, font_size and font_weight",
       "run": [
@@ -1575,10 +1583,26 @@
       "source": "mise.toml"
     },
     {
-      "name": "herdr-test",
-      "description": "Run every herdr-app mod's node tests",
+      "name": "herdr-sync",
+      "description": "Copy imported herdr-app/lib files into each mod's _lib folder",
       "run": [
-        "node --test herdr-app/mods/*/*.test.mjs"
+        "node herdr-app/sync-lib.mjs"
+      ],
+      "source": "mise.toml"
+    },
+    {
+      "name": "herdr-sync-check",
+      "description": "Check that herdr-app/_lib copies and mods.json are in sync",
+      "run": [
+        "node herdr-app/sync-lib.mjs --check"
+      ],
+      "source": "mise.toml"
+    },
+    {
+      "name": "herdr-test",
+      "description": "Check herdr-app sync, run node tests, and check mod loading",
+      "run": [
+        ""
       ],
       "source": "mise.toml"
     },

@@ -220,6 +220,7 @@ export function plan(root) {
 		const libCopyDir = path.join(modPath, "_lib");
 		if (fs.existsSync(libCopyDir)) {
 			for (const existingAbs of walkFiles(libCopyDir).sort()) {
+				if (path.basename(existingAbs) === "gpui-kit.d.ts") continue;
 				const existingRel = toPosix(path.relative(root, existingAbs));
 				if (!expectedFiles.has(existingRel)) {
 					deletes.push(existingRel);
