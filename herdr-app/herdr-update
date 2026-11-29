@@ -8,7 +8,7 @@
 #                           (refreshes herdr-app/upstream/ snapshots)
 #
 # herdr-app/upstream/ holds the Herdr files our customizations were last
-# reconciled against: the spaces mod my-spaces was cloned from, the default
+# reconciled against: the shipped mods our clones derive from, the default
 # keymap and the mod API types. A difference there is what an update changed.
 set -uo pipefail
 
@@ -81,7 +81,7 @@ for modjson in "$D"/mods/*/mod.json; do
 	for base in "$UP/mods/$src"/*.js; do
 		f=$(basename "$base") shipped="$A/mods/$src/$f"
 		if [[ ! -f $shipped ]]; then
-			fix "$mod: upstream $src/$f is gone; my-spaces still uses it"
+			fix "$mod: upstream $src/$f is gone; $mod still uses it"
 			continue
 		fi
 		cmp -s "$base" "$shipped" && continue
@@ -136,7 +136,7 @@ done
 
 # Mod API: exported functions that changed, flagged where our mods import them.
 if ! cmp -s "$UP/herdr.d.ts" "$A/herdr.d.ts"; then
-	used=$(cat "$D"/mods/*/*.js | grep -o 'import {[^}]*} from "herdr"' | grep -o '{[^}]*}' | tr -d '{}' | tr ',' '\n' | awk '{print $1}' | sort -u)
+	used=$(find "$D/mods" -name '*.js' -exec cat {} + | grep -o 'import {[^}]*} from "herdr"' | grep -o '{[^}]*}' | tr -d '{}' | tr ',' '\n' | awk '{print $1}' | sort -u)
 	gone=$(diff <(grep -E '^export function' "$UP/herdr.d.ts") <(grep -E '^export function' "$A/herdr.d.ts") |
 		sed -n 's/^< export function \([A-Za-z_]*\).*/\1/p' | sort -u)
 	hit=$(comm -12 <(echo "$used") <(echo "$gone"))

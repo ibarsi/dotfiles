@@ -1,6 +1,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, run, openOverlay, theme, window, shared, setShared, layout, settings } from "herdr";
+import { PANELS } from "./_lib/registry.js"; // lib
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -41,7 +42,7 @@ export default class Tabs extends View {
     // the one-time enable for all three here instead, and drops files/changes (not used here). // panels
     const was = shared("workspace.panels") ?? ["files", "changes"];
     const enabled = was.filter((p) => p !== "files" && p !== "changes");
-    for (const p of ["deploys", "codeburn", "pr-reviews"]) if (!enabled.includes(p)) enabled.push(p); // panels
+    for (const p of PANELS.map(p => p.name)) if (!enabled.includes(p)) enabled.push(p); // panels
     if (JSON.stringify(enabled) !== JSON.stringify(was)) setShared("workspace.panels", enabled); // panels
   }
 
@@ -157,9 +158,7 @@ export default class Tabs extends View {
         .on_size_change((_size, cx) => { if (active >= 0) { this.scroll.scroll_to_item(active); cx.notify(); } })
         .children(shown.map(item)))
       .child(button("tab-new", "+", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })))
-      .when(enabled.includes("deploys"), el => el.child(panelButton("deploys", "Deploys", "mods/deploys/icon.svg"))) // deploys
-      .when(enabled.includes("pr-reviews"), el => el.child(panelButton("pr-reviews", "PR Reviews", "mods/pr-reviews/icon.svg"))) // pr-reviews
-      .when(enabled.includes("codeburn"), el => el.child(panelButton("codeburn", "Code Burn", "mods/codeburn/icon.svg"))) // codeburn
+      .children(PANELS.filter(p => enabled.includes(p.name)).map(p => panelButton(p.name, p.title, p.icon))) // panels
       .when(w?.buttons, el => el.child(button("minimize", w.platform === "windows" ? svg("mods/tabs/win-min.svg").size(16) : "−", () => run("window.minimize")))
         .child(button("maximize", w.platform === "windows" ? svg(`mods/tabs/${w.maximized ? "win-restore" : "win-max"}.svg`).size(16) : "□", () => run("window.maximize")))
         .child(button("close-window", w.platform === "windows" ? svg("mods/tabs/win-close.svg").size(16) : svg("mods/pane/close.svg").size(13), () => run("window.close"))));

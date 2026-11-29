@@ -21,34 +21,27 @@ for f in keys.json settings.json; do
 	ln -sf "$DOTFILES_ROOT/herdr-app/$src" "$APP_DIR/$f"
 done
 
-# my-spaces is a clone of Herdr's spaces mod plus PR/port indicators. my-tabs is
-# a clone of its tabs mod with Deploys and Code Burn buttons added. deploys,
-# codeburn, pr-reviews, search and reopen are from-scratch mods (not clones) for
-# the Deploys and Code Burn chips, the PR Reviews tab, the ctrl-space / search
-# popup and the ctrl-space u reopen popup. The app doesn't hot-reload through
-# these links; herdr-update re-shows the layout instead.
+# Link every tracked mod listed in mods.json. The app does not hot-reload
+# through these links; herdr-update re-shows the layout instead.
 mkdir -p "$APP_DIR/mods" "$APP_DIR/layouts"
-for mod in my-spaces my-tabs deploys codeburn pr-reviews search reopen; do
+while IFS= read -r mod; do
 	if [[ -e "$APP_DIR/mods/$mod" && ! -L "$APP_DIR/mods/$mod" ]]; then
 		mv "$APP_DIR/mods/$mod" "$APP_DIR/mods/$mod.backup.$(date +%Y%m%d%H%M%S)"
 	fi
 	ln -sfn "$DOTFILES_ROOT/herdr-app/mods/$mod" "$APP_DIR/mods/$mod"
-done
+done < <(jq -r '.[].name' "$DOTFILES_ROOT/herdr-app/mods.json")
 
 # my-main is Herdr's main layout with my-spaces in place of spaces, my-tabs in
-# place of tabs, and deploys/codeburn blocks added to the panel-body stack
-# (alongside files/changes). Generated from the shipped file (written on app
-# start) so app updates flow through.
+# place of tabs, and a panel-body block for each panel in mods.json. Generated
+# from the shipped file (written on app start) so app updates flow through.
 if [[ -f "$APP_DIR/layouts/main.json" ]]; then
+	panels_json=$(jq '[.[] | select(.kind == "panel") | .name]' "$DOTFILES_ROOT/herdr-app/mods.json")
 	jq --arg v "$(herdr-app --version 2>/dev/null | awk '{print $2}')" \
+		--argjson panels "$panels_json" \
 		'(.. | objects | select(.mod? == "spaces") | .mod) = "my-spaces"
 		| (.. | objects | select(.mod? == "tabs") | .mod) = "my-tabs"
 		| (.. | objects | select(.id? == "panel-body") | .children) |=
-			(if any(.[]; .id == "deploys") then . else . + [{id: "deploys", type: "block", content: {mod: "deploys"}}] end)
-		| (.. | objects | select(.id? == "panel-body") | .children) |=
-			(if any(.[]; .id == "codeburn") then . else . + [{id: "codeburn", type: "block", content: {mod: "codeburn"}}] end)
-		| (.. | objects | select(.id? == "panel-body") | .children) |=
-			(if any(.[]; .id == "pr-reviews") then . else . + [{id: "pr-reviews", type: "block", content: {mod: "pr-reviews"}}] end)
+			reduce $panels[] as $p (.; if any(.[]; .id == $p) then . else . + [{id: $p, type: "block", content: {mod: $p}}] end)
 		| .cloned_from = {name: "main", version: $v}' \
 		"$APP_DIR/layouts/main.json" >"$APP_DIR/layouts/my-main.json.tmp"
 	mv "$APP_DIR/layouts/my-main.json.tmp" "$APP_DIR/layouts/my-main.json"
