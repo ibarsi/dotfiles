@@ -1,15 +1,8 @@
-// Pure logic for the reopen popup: no imports, so `node --test` runs it.
-// main.js runs MACHINE_SCRIPT on each machine; parseMachine turns its
-// records (one per line, TAB-separated, see the plan's record table) into
-// stopped, interactive sessions. Fields come from regexes, not JSON.parse,
-// because the script cuts long lines.
+// Pure logic for the reopen popup: no herdr or gpui imports.
+// Tested with `node --test herdr-app/mods/reopen/model.test.mjs`.
 
 const PER_TOOL = 300;
 
-// Prints the records parseMachine reads, for $HOME on the machine it runs on.
-// POSIX sh with standard tools only: Omen has no lsof, so Linux reads /proc.
-// Long JSON lines are reduced to grep -o fragments, never cut: Claude puts cwd
-// and entrypoint after the message, which can be megabytes.
 export const MACHINE_SCRIPT = String.raw`
 cd "$HOME" 2>/dev/null || exit 0
 T=$(printf '\t')
@@ -71,7 +64,6 @@ function title(text, cwd) {
   return one.length > 80 ? `${one.slice(0, 79)}…` : one;
 }
 
-// A string content, else the first text item of an array content.
 const claudeText = (line) => field(line, "content") ?? field(line, "text");
 
 export function parseMachine(stdout, machine) {
@@ -106,13 +98,9 @@ export function parseMachine(stdout, machine) {
   for (const [mtime, , line1 = "", user = ""] of codex) {
     const id = field(line1, "id");
     const cwd = field(line1, "cwd");
-    // Not `source`: Codex TUIs in a terminal report "vscode" too (seen on 0.172).
     if (!id || !cwd || field(line1, "originator") !== "codex-tui") continue;
     cx.push({ tool: "codex", id, cwd, title: names.get(id) || title(field(user, "message"), cwd), stoppedAt: at(mtime), machine });
   }
-  // ponytail: the app-server daemon keeps rollouts open after the TUI quits, so a
-  // running Codex is "the newest session in a folder with a live TUI". Wrong when
-  // two TUIs share a folder and the newer one quit; Codex stores nothing more exact.
   cx.sort((a, b) => b.stoppedAt - a.stoppedAt);
   const running = new Map();
   for (const c of tuiCwds) running.set(c, (running.get(c) || 0) + 1);
@@ -136,7 +124,7 @@ function antigravity(history, dbs, open, lastConv, summaries, machine) {
   }
   const folderOf = new Map(Object.entries(lastConv).map(([dir, id]) => [id, dir]));
   const out = [];
-  for (const id of dbs.keys()) { // no .db file: nothing to resume
+  for (const id of dbs.keys()) {
     if ([...open].some((p) => p.endsWith(`/${id}.db`))) continue;
     const lines = byId.get(id) || [];
     const sum = summaries.get(id);
@@ -148,8 +136,6 @@ function antigravity(history, dbs, open, lastConv, summaries, machine) {
     const stoppedAt = dbs.get(id);
     let text = sum?.title || lines.find((h) => h.display && !h.display.startsWith("/"))?.display;
     if (!text && times.length) {
-      // New prompt lines carry no conversationId: take the first one in this folder
-      // after the previous conversation's last line and before this one's last line.
       const first = Math.min(...times), last = Math.max(...times);
       const before = history.filter((h) => h.workspace === cwd && h.conversationId && h.conversationId !== id && h.timestamp < first);
       const from = before.length ? Math.max(...before.map((h) => h.timestamp)) : -Infinity;
@@ -172,9 +158,6 @@ const AGENT_NAMES = { claude: "claude-code", codex: "codex", agy: "antigravity" 
 
 const under = (dir, parent) => dir === parent || dir.startsWith(parent.replace(/\/+$/, "") + "/");
 
-// The space a session belongs to, on its own machine only: a tab whose live
-// terminal is in that folder, else a space with that folder, else the space
-// with the longest parent folder.
 export function matchSpace(s, spaces, panes) {
   const mine = spaces.filter((w) => (w.machine ?? null) === (s.machine ?? null));
   const tabSpace = new Map();
@@ -210,12 +193,4 @@ export function filterRows(rows, query) {
     const hay = [r.title, r.cwd, r.space?.name, r.tool].filter(Boolean).join(" ").toLowerCase();
     return words.every((w) => hay.includes(w));
   });
-}
-
-export function ago(ms, now) {
-  const s = (now - ms) / 1000;
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  return `${Math.floor(s / 86400)} d ago`;
 }

@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseMachine, resumeArgv, matchSpace, buildRows, filterRows, ago, MACHINE_SCRIPT } from "./sessions.js";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { relTime } from "./_lib/format.js";
+import { MACHINE_SCRIPT, buildRows, filterRows, matchSpace, parseMachine, resumeArgv } from "./model.js";
 
 const claude = (id, cwd, extra = {}) => JSON.stringify({ type: "user", entrypoint: "cli", cwd, sessionId: id,
   message: { role: "user", content: "fix the ledger replay" }, ...extra });
@@ -38,7 +39,7 @@ test("parses codex and drops exec and running ones", () => {
   const user = JSON.stringify({ type: "event_msg", payload: { type: "user_message", message: "add a test" } });
   const out = [`X\t5\t/r/rollout-a.jsonl\t${meta("a", "cli")}\t${user}`,
     `X\t5\t/r/rollout-v.jsonl\t${meta("v", "exec", "codex_exec")}\t${user}`,
-    `X\t6\t/r/rollout-o.jsonl\t${meta("o", "cli")}\t${user}`, `P\t/c`].join("\n"); // one TUI in /c: the newest (o) runs
+    `X\t6\t/r/rollout-o.jsonl\t${meta("o", "cli")}\t${user}`, `P\t/c`].join("\n");
   const { sessions } = parseMachine(out, null);
   assert.deepEqual(sessions.map((s) => [s.id, s.title]), [["a", "add a test"]]);
 });
@@ -144,17 +145,17 @@ test("filterRows matches every word in title, folder, space name or tool", () =>
   assert.equal(filterRows(rows, "").length, 2);
 });
 
-test("ago", () => {
-  assert.equal(ago(0, 30e3), "just now");
-  assert.equal(ago(0, 5 * 60e3), "5 min ago");
-  assert.equal(ago(0, 2 * 3600e3), "2 h ago");
-  assert.equal(ago(0, 4 * 86400e3), "4 d ago");
+test("relTime uses unified compact units", () => {
+  assert.equal(relTime(0, 500), "just now");
+  assert.equal(relTime(0, 30e3), "30s ago");
+  assert.equal(relTime(0, 5 * 60e3), "5m ago");
+  assert.equal(relTime(0, 2 * 3600e3), "2h ago");
+  assert.equal(relTime(0, 4 * 86400e3), "4d ago");
 });
 
 test("MACHINE_SCRIPT reads a fake home", () => {
   const home = mkdtempSync(join(tmpdir(), "reopen-"));
   mkdirSync(join(home, ".claude/projects/-w/aaa/subagents"), { recursive: true });
-  // Real field order: message comes before cwd and entrypoint, and can be long.
   writeFileSync(join(home, ".claude/projects/-w/aaa.jsonl"),
     '{"type":"mode"}\n' + JSON.stringify({ type: "user", message: { role: "user", content: "hi\tthere " + "x".repeat(9000) }, entrypoint: "cli", cwd: "/w", sessionId: "aaa" }) + "\n");
   writeFileSync(join(home, ".claude/projects/-w/aaa/subagents/agent-1.jsonl"),
@@ -178,7 +179,7 @@ test("MACHINE_SCRIPT reads a fake home", () => {
     + "insert into conversation_summaries values ('g2', 'Fee review', '[\"file:///s\"]', datetime('now'));"]);
   const out = execFileSync("sh", ["-c", MACHINE_SCRIPT], { env: { ...process.env, HOME: home } }).toString();
   assert.doesNotMatch(out, /^B\t/m);
-  assert.match(out, /^L\tlive1$/m); // pid 1 (launchd/init) is always alive
+  assert.match(out, /^L\tlive1$/m);
   assert.match(out, /^G\t\{.*"\/g": "g1".*\}$/m);
   const got = parseMachine(out, null).sessions.map((s) => [s.id, s.cwd, s.title]).sort();
   assert.deepEqual(got, [["aaa", "/w", "hi there " + "x".repeat(70) + "…"], ["g1", "/g", "go"], ["g2", "/s", "Fee review"], ["x", "/c", "Add a test"]]);
