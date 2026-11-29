@@ -48,7 +48,7 @@ if [[ "$kind" == "panel" ]]; then
 		"$MANIFEST" >"$tmp"
 else
 	jq --arg name "$name" \
-		'. + [{name: $name, kind: "popup", key: "ctrl-space ?"}]' \
+		'. + [{name: $name, kind: "popup", key: ""}]' \
 		"$MANIFEST" >"$tmp"
 fi
 mv "$tmp" "$MANIFEST"

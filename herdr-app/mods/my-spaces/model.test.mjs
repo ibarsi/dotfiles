@@ -1,7 +1,7 @@
-// node --test herdr-app/mods/my-spaces/status.test.mjs
+// node --test herdr-app/mods/my-spaces/model.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { prStatus, hasComments, alpha, segments, agentKey, terminalSpace, parseApps, argoGlyph, liveDeploy } from "./status.js";
+import { prStatus, hasComments, segments, agentKey, argoGlyph, liveDeploy, summarize, parseKeyLines } from "./model.js";
 
 const commit = (committedDate, messageHeadline = "fix") => ({ commit: { committedDate, messageHeadline } });
 const review = (login, submittedAt) => ({ author: login === null ? null : { login }, submittedAt });
@@ -56,14 +56,6 @@ test("no commits and null author", () => {
   assert.equal(hasComments(pr({}, [review(null, later)], [])), true);
 });
 
-test("alpha appends a two-digit alpha only to #rrggbb colours", () => {
-  assert.equal(alpha("#a6e3a1", "2e"), "#a6e3a12e");
-  assert.equal(alpha("#ABCDEF", "73"), "#ABCDEF73");
-  assert.equal(alpha("#abc", "2e"), null);
-  assert.equal(alpha("#a6e3a1ff", "2e"), null);
-  assert.equal(alpha(undefined, "2e"), null);
-});
-
 test("segments sorts agents by urgency and keeps the 4 most urgent", () => {
   assert.deepEqual(segments(["idle", "blocked", "working"]), ["blocked", "working", "idle"]);
   assert.deepEqual(segments(["idle", "idle", "working", "done", "idle", "blocked"]), ["blocked", "done", "working", "idle"]);
@@ -77,17 +69,6 @@ test("agentKey changes when any agent's status or count changes", () => {
   assert.notEqual(agentKey(a), agentKey([a[0], { space: "s1", status: "idle" }]));
   assert.notEqual(agentKey(a), agentKey([...a, { space: "s1", status: "working" }]));
   assert.notEqual(agentKey(a), agentKey([a[0], { space: "s2", status: "working" }]));
-});
-
-test("terminalSpace prefixes remote spaces from the address", () => {
-  const labels = { "herdr.space": "sp1" };
-  assert.equal(terminalSpace({ address: "t3", labels }), "sp1");
-  assert.equal(terminalSpace({ address: "omen/t1k", labels }), "omen/sp1");
-  assert.equal(terminalSpace({ address: "omen/t1k" }), null);
-});
-
-test("parseApps reads the three-column kubectl output and skips short lines", () => {
-  assert.deepEqual(parseApps("a  Healthy  Synced\nb  Degraded  OutOfSync\n\nbad line\n"), { a: { health: "Healthy", sync: "Synced" }, b: { health: "Degraded", sync: "OutOfSync" } });
 });
 
 test("argoGlyph maps ArgoCD's sync/health onto GitHub's 4 deploy states", () => {
@@ -109,4 +90,44 @@ test("liveDeploy keeps a paused GitHub deploy, otherwise takes the worst live ap
   assert.equal(liveDeploy("▲", [ok, { health: "Progressing", sync: "Synced" }]), "△");
   assert.equal(liveDeploy("△", [ok, { health: "Healthy", sync: "Unknown" }]), "△");
   assert.equal(liveDeploy("△", []), "△");
+});
+
+test("summarize prefers an open PR and maps CI and deploy states", () => {
+  const repo = {
+    pullRequests: {
+      nodes: [
+        { ...pr({ number: 1, url: "u1", state: "MERGED", isDraft: false, head: { nodes: [] } }) },
+        {
+          ...pr({
+            number: 2,
+            url: "u2",
+            state: "OPEN",
+            isDraft: false,
+            reviewDecision: "APPROVED",
+            head: { nodes: [{ commit: { statusCheckRollup: { state: "SUCCESS" } } }] },
+          }),
+        },
+      ],
+    },
+    deployments: { nodes: [{ latestStatus: { state: "SUCCESS" } }] },
+  };
+  assert.deepEqual(summarize(repo), {
+    num: 2,
+    url: "u2",
+    ci: "passed",
+    open: true,
+    status: "✓",
+    comments: false,
+    deploy: "▲",
+  });
+  assert.equal(summarize({ pullRequests: { nodes: [] } }), null);
+});
+
+test("parseKeyLines maps indexed git remote and branch lines back to places", () => {
+  const list = [["p1", "/a"], ["p2", "/b"]];
+  const stdout = "1 git@github.com:org/repo.git feat/x\n2 https://github.com/org/other main\nbad\n";
+  assert.deepEqual(parseKeyLines(stdout, list), {
+    p1: "org/repo feat/x",
+    p2: "org/other main",
+  });
 });
