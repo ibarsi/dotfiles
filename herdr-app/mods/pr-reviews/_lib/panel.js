@@ -14,77 +14,65 @@ function findNode(node, id) {
 
 export function isShown(modId) {
   const root = layout();
-  const panel = findNode(root, "panel");
-  return findNode(root, "panel-body")?.active === modId && panel?.hidden !== true;
+  return findNode(root, "panel-body")?.active === modId && findNode(root, "panel")?.hidden !== true;
 }
 
+export const activeSpace = () => spaces().find((s) => s.active) ?? null;
+
+// The active space's entry in the map that my-spaces/indicators.js publishes:
+// { repo, branch, pr, machine, cwd }, or null.
 export function spaceInfo() {
-  const id = spaces().find((s) => s.active)?.id;
-  if (!id) return null;
-  return (shared("spaces.info") ?? {})[id] ?? null;
+  const id = activeSpace()?.id;
+  return id ? ((shared("spaces.info") ?? {})[id] ?? null) : null;
 }
 
-export function createPoller({ modId, shown, every, key, fetch, onReset, onLoadingChange }) {
-  const checkShown = shown ?? (() => isShown(modId));
-  const state = {
-    wasShown: false,
-    key: undefined,
-    lastAttempt: null,
-    inFlight: false,
-    loading: false,
-    reqId: 0,
-  };
+// Fetches while panel `modId` is shown: on open, on a key change and every
+// `every` ms. A null key fetches nothing. `fetch(cx, key, isCurrent)` must
+// check isCurrent() before it writes state, so a late result for an old key
+// is dropped. A failed fetch still waits `every` ms. Read `poller.state.loading`.
+// onReset(key, cx) runs on a key change, or on every open with resetOnShow.
+export function createPoller({ modId, every, key, fetch, onReset, resetOnShow = false }) {
+  const state = { wasShown: false, key: undefined, lastAttempt: null, loading: false, reqId: 0 };
 
-  function runFetch(cx, k) {
+  function run(cx, k) {
     const id = ++state.reqId;
-    state.inFlight = true;
+    if (k == null) {
+      state.loading = false;
+      return;
+    }
     state.loading = true;
-    onLoadingChange?.(true);
-    cx.notify();
     const isCurrent = () => id === state.reqId && key() === k;
     cx.spawn(async (cx) => {
       try {
         await fetch(cx, k, isCurrent);
       } finally {
         state.lastAttempt = Date.now();
-        if (id === state.reqId) {
-          state.inFlight = false;
-          state.loading = false;
-          onLoadingChange?.(false);
-        }
+        if (id === state.reqId) state.loading = false;
         cx.notify();
       }
     });
   }
 
   function tick(cx) {
-    const vis = checkShown();
+    const shown = isShown(modId);
     const k = key();
-    const action = nextAction(state, { shown: vis, key: k, now: Date.now(), every });
-    const visChanged = vis !== state.wasShown;
-    state.wasShown = vis;
+    const action = nextAction(state, { shown, key: k, now: Date.now(), every, resetOnShow });
+    const changed = shown !== state.wasShown;
+    state.wasShown = shown;
     if (action === "reset-fetch") {
       state.key = k;
       onReset?.(k, cx);
-      if (k !== null && k !== undefined) runFetch(cx, k);
-      else {
-        state.reqId++;
-        state.inFlight = false;
-        state.loading = false;
-        onLoadingChange?.(false);
-        cx.notify();
-      }
-    } else if (action === "fetch") {
-      if (k !== null && k !== undefined) runFetch(cx, k);
-    }
-    if (visChanged) cx.notify();
+      run(cx, k);
+    } else if (action === "fetch") run(cx, k);
+    if (changed || action !== "idle") cx.notify();
   }
 
   function refresh(cx, { reset = false } = {}) {
     const k = key();
     state.key = k;
     if (reset) onReset?.(k, cx);
-    if (k !== null && k !== undefined) runFetch(cx, k);
+    run(cx, k);
+    cx.notify();
   }
 
   return { tick, refresh, state };

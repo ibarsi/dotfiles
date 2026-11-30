@@ -1,10 +1,10 @@
 // Deploys panel: state, polling, and command wiring for branch and local deploys.
 import { View } from "gpui-kit";
-import { checking, spaces, theme } from "herdr";
+import { checking, theme } from "herdr";
 import { launchAgent } from "./_lib/agents.js";
-import { APPS_SH, MGT_CONTEXTS, PICK_CONTEXT, parseApps } from "./_lib/argocd.js";
+import { APPS_SH, MGT_CONTEXTS, PICK_CONTEXT, parseApps, remoteApp } from "./_lib/argocd.js";
 import { loginExec, openUrl } from "./_lib/exec.js";
-import { createPoller, isShown, spaceInfo } from "./_lib/panel.js";
+import { createPoller, spaceInfo } from "./_lib/panel.js";
 import {
   LOCAL_CHILD_GROUPS,
   LOCAL_CONTEXT,
@@ -13,17 +13,17 @@ import {
   branchSuffix,
   parentAppName,
 } from "./model/local.js";
-import { conditionLines, parseComment, reconcileLive, remoteApp, remoteNamespace, summarize } from "./model/parse.js";
+import { conditionLines, parseComment, reconcileLive, remoteNamespace, summarize } from "./model/parse.js";
 import { POD_TEMPLATE, parsePodLines, podProblems, podsError } from "./model/pods.js";
 import { renderDeploys } from "./view.js";
 
 const gh = (args, opts) => loginExec("gh", args, opts);
 const argocd = (args, opts) => loginExec("argocd", args, opts);
-const kubectl = (args, opts) => loginExec("kubectl", args, opts);
 const loginSh = (args, opts) => loginExec("sh", args, opts);
 
 const AGENT_ARGV = ["claude", "--dangerously-skip-permissions", "--model", "sonnet"];
 const FETCH_EVERY = 60000;
+const localError = () => ({ name: "Local", summary: "Could not read local ArgoCD state", targets: [] });
 
 const LOCAL_ARGOCD_SH = `set -e
 tmp=$(mktemp)
@@ -51,19 +51,15 @@ kubectl --context "$ctx" -n "$2" logs "$3" "$sel" --tail 30 --previous --request
   || kubectl --context "$ctx" -n "$2" logs "$3" "$sel" --tail 30 --request-timeout=8s 2>&1`;
 
 const localArgocd = (args, timeout, on, cwd) =>
-  loginSh(["-c", LOCAL_ARGOCD_SH, "sh", ...args], { timeout, on: on || null, cwd });
+  loginSh(["-c", LOCAL_ARGOCD_SH, "sh", ...args], { timeout, on, cwd });
 
 async function fetchLiveApps({ on, cwd }) {
-  const r = await loginSh(["-c", APPS_SH, "sh", MGT_CONTEXTS], { timeout: 15000, on: on || null, cwd }).catch(() => null);
+  const r = await loginSh(["-c", APPS_SH, "sh", MGT_CONTEXTS], { timeout: 15000, on, cwd }).catch(() => null);
   return r?.code === 0 ? parseApps(r.stdout) : null;
 }
 
 async function fetchPods({ context, namespace, on, cwd }) {
-  const r = await loginSh(["-c", PODS_SH, "sh", context, namespace, POD_TEMPLATE], {
-    timeout: 15000,
-    on: on || null,
-    cwd,
-  }).catch((e) => ({ code: 1, stderr: String(e) }));
+  const r = await loginSh(["-c", PODS_SH, "sh", context, namespace, POD_TEMPLATE], { timeout: 15000, on, cwd }).catch((e) => ({ code: 1, stderr: String(e) }));
   if (r.code !== 0) return { error: podsError(r.stderr ?? "", on, cwd) };
   return podProblems(parsePodLines(r.stdout));
 }
@@ -72,15 +68,16 @@ export default class Deploys extends View {
   init(_props, cx) {
     this.sources = null;
     this.error = null;
-    this.loading = false;
     this.argocdServer = null;
     this.argocd = null;
     this.loggingIn = false;
     this.resetStages();
     this.poller = createPoller({
       modId: "deploys",
-      shown: () => isShown("deploys"),
       every: FETCH_EVERY,
+      // Opening the panel drops open drawers too: a reopened drawer fetches
+      // again instead of showing what an earlier login or session saw.
+      resetOnShow: true,
       key: () => {
         const tg = spaceInfo();
         return tg ? `${tg.repo}@${tg.branch}` : null;
@@ -89,9 +86,6 @@ export default class Deploys extends View {
         this.sources = null;
         this.error = k ? null : "No repo detected for this space";
         this.resetStages();
-      },
-      onLoadingChange: (v) => {
-        this.loading = v;
       },
       fetch: async (_cx, _key, isCurrent) => {
         const target = spaceInfo();
@@ -136,11 +130,7 @@ export default class Deploys extends View {
     } catch {
       ghError = "Could not reach GitHub";
     }
-    const localEntry = await this.fetchLocal(target.branch, target.machine, target.cwd).catch(() => ({
-      name: "Local",
-      summary: "Could not read local ArgoCD state",
-      targets: [],
-    }));
+    const localEntry = await this.fetchLocal(target.branch, target.machine, target.cwd).catch(localError);
     if (ghEntry && target.pr) {
       const apps = await fetchLiveApps({ on: target.machine, cwd: target.cwd });
       if (apps) {
@@ -154,7 +144,7 @@ export default class Deploys extends View {
     await Promise.all(
       sources.flatMap((s) => s.targets).filter((tg) => tg.pods).map(async (tg) => Object.assign(tg.pods, await fetchPods(tg.pods))),
     );
-    if (!isCurrent() || JSON.stringify(spaceInfo()) !== JSON.stringify(target)) return;
+    if (!isCurrent()) return;
     this.sources = sources;
     this.error = ghError;
     await this.checkArgocd();
@@ -165,30 +155,12 @@ export default class Deploys extends View {
     const suffix = branchSuffix(branch);
     const namespace = bankNamespace(suffix);
     const appName = parentAppName(suffix);
-    const probe = await loginSh(["-c", LOCAL_PROBE_SH, "sh", namespace], {
-      timeout: 8000,
-      on: machine || null,
-      cwd,
-    }).catch(() => ({ stdout: "no-cluster" }));
+    const probe = await loginSh(["-c", LOCAL_PROBE_SH, "sh", namespace], { timeout: 8000, on: machine, cwd }).catch(() => ({ stdout: "no-cluster" }));
     const state = probe.stdout.trim().split("\n").pop();
     if (state === "no-cluster" || state === "not-deployed") return null;
     try {
-      const r = await kubectl(
-        [
-          "--context",
-          LOCAL_CONTEXT,
-          "get",
-          "applications.argoproj.io",
-          "-n",
-          "sys-argocd",
-          "--no-headers",
-          "-o",
-          "custom-columns=N:.metadata.name,H:.status.health.status,S:.status.sync.status",
-          "--request-timeout=8s",
-        ],
-        { timeout: 15000, on: machine || null, cwd },
-      );
-      if (r.code !== 0) return { name: "Local", summary: "Could not read local ArgoCD state", targets: [] };
+      const r = await loginSh(["-c", APPS_SH, "sh", LOCAL_CONTEXT], { timeout: 15000, on: machine, cwd });
+      if (r.code !== 0) return localError();
       const apps = parseApps(r.stdout);
       const health = apps[appName]?.health ?? "Unknown";
       const sync = apps[appName]?.sync ?? "Unknown";
@@ -213,7 +185,7 @@ export default class Deploys extends View {
         }],
       };
     } catch {
-      return { name: "Local", summary: "Could not read local ArgoCD state", targets: [] };
+      return localError();
     }
   }
 
@@ -296,11 +268,7 @@ export default class Deploys extends View {
     cx.notify();
     cx.spawn(async (cx) => {
       try {
-        const r = await loginSh(["-c", POD_DETAIL_SH, "sh", s.context, s.namespace, s.pod, s.container ?? ""], {
-          timeout: 30000,
-          on: s.on || null,
-          cwd: s.cwd,
-        });
+        const r = await loginSh(["-c", POD_DETAIL_SH, "sh", s.context, s.namespace, s.pod, s.container ?? ""], { timeout: 30000, on: s.on, cwd: s.cwd });
         this.stageLogs[key] = (r.stdout || r.stderr || "(no output)").trimEnd();
       } catch (e) {
         this.stageError[key] = String(e);
@@ -312,12 +280,8 @@ export default class Deploys extends View {
   }
 
   spawnAgent(prompt) {
-    const target = spaceInfo();
-    const space = spaces().find((s) => s.active);
-    if (!target || !space) return;
     launchAgent({
-      spaceId: space.id,
-      cwd: target.cwd,
+      cwd: spaceInfo()?.cwd,
       argv: [...AGENT_ARGV, `${prompt}Read-only: don't sync, delete or edit cluster resources or code. Report the root cause and a suggested fix.`],
     });
   }
@@ -355,7 +319,7 @@ export default class Deploys extends View {
         target: spaceInfo(),
         sources: this.sources,
         error: this.error,
-        loading: this.loading,
+        loading: this.poller.state.loading,
         argocd: this.argocd,
         loggingIn: this.loggingIn,
         openStages: this.openStages,

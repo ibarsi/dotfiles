@@ -11,9 +11,9 @@ const ICONS = { claude: "icons/claude.svg", codex: "icons/codex.svg", agy: "icon
 const machineLabel = (m) => m ?? "This Mac";
 
 export function renderReopen(state, t, handlers) {
-  const { rows, errors, loading, rowError, sel, list, handle, now } = state;
+  const { rows, errors, loading, rowError, list, now } = state;
 
-  const renderRow = (r, i) => {
+  const renderRow = (r, i, on) => {
     const err = rowError.get(`${r.machine}/${r.id}`);
     const place = r.space ? r.space.name : "No space";
     const where = r.where && !r.where.startsWith(`${place} /`) ? ` (was ${r.where})` : "";
@@ -25,9 +25,9 @@ export function renderReopen(state, t, handlers) {
       .items_center()
       .rounded(6)
       .cursor_pointer()
-      .when(i === sel, (el) => el.bg(t.hover))
+      .when(on, (el) => el.bg(t.hover))
       .hover((s) => s.bg(t.hover))
-      .on_click((_e, cx) => handlers.onPickIndex(i, r, cx))
+      .on_click((_e, cx) => list.pickAt(i, cx))
       .child(image(ICONS[r.tool]).size(14).flex_none())
       .child(
         v_flex()
@@ -49,16 +49,13 @@ export function renderReopen(state, t, handlers) {
     ? `Reading ${[...loading].map(machineLabel).join(", ")}…`
     : errors.map((e) => `${machineLabel(e.machine)}: ${e.error}`).join(" · ");
 
-  return v_flex()
-    .id("reopen")
-    .track_focus(handle)
+  return list.frame(v_flex().id("reopen"))
     .w(POPUP_W)
     .h(POPUP_H)
     .p(10)
     .gap(8)
     .bg(t.popover)
     .text_size(12)
-    .on_key_down(handlers.onKeyDown)
     .child(
       h_flex()
         .h(24)
@@ -86,7 +83,6 @@ export function renderReopen(state, t, handlers) {
         maxHeight: LIST_H,
         emptyHeight: LIST_H,
         emptyText: loading.size ? "Reading sessions…" : "Nothing to reopen",
-        isSelected: (_it, i, selIdx) => i === selIdx,
         renderItem: renderRow,
       }),
     )

@@ -1,20 +1,16 @@
 // PR Reviews panel: state, polling, GitHub calls, and agent launch wiring.
-import { View, div } from "gpui-kit";
-import { h_flex, v_flex } from "gpui-base";
-import { agents, checking, panes, run, spaces, theme } from "herdr";
+import { View } from "gpui-kit";
+import { agents, checking, panes, run, theme } from "herdr";
 import { launchAgent } from "./_lib/agents.js";
 import { loginExec, openUrl } from "./_lib/exec.js";
-import { createPoller, isShown, spaceInfo } from "./_lib/panel.js";
-import { Busy, IconButton, Message, Panel, PanelHeader, TEXT } from "./_lib/ui.js";
+import { activeSpace, createPoller, spaceInfo } from "./_lib/panel.js";
 import { QUERY, agentsOnPR, isBot, shapePR, who } from "./model.js";
-import { renderConversation, renderFilters } from "./view/conversation.js";
-import { renderAbout, renderOverview } from "./view/overview.js";
+import { renderPanel } from "./view/panel.js";
 
 const FETCH_EVERY = 60000;
 const NOTICE_MS = 5000;
-const REFRESH_ICON = "mods/pr-reviews/_lib/icons/refresh.svg";
-const BOT_ARGV = ["agy", "--dangerously-skip-permissions", "-i"];
-const HUMAN_ARGV = ["claude", "--dangerously-skip-permissions", "--model", "opus"];
+const BOT_ARGV = ["agy", "--dangerously-skip-permissions", "-i"]; // agyyolo; agy takes its first prompt only via -i
+const HUMAN_ARGV = ["claude", "--dangerously-skip-permissions", "--model", "opus"]; // ccyolo --model opus
 
 const gh = (args, opts) => loginExec("gh", args, opts);
 
@@ -40,23 +36,18 @@ export default class PrReviews extends View {
   init(_props, cx) {
     this.pr = null;
     this.error = null;
-    this.loading = false;
     this.mutating = false;
     this.notice = null;
     this.noticeSince = 0;
     this.openMenu = null;
     this.menuIndex = 0;
     this.closedGroups = new Set();
-    this.entryOpen = {};
-    this.drawerOpen = {};
-    this.author = "";
-    this.unresolved = false;
-    this.section = "overview";
     this.menuFocus = cx.focus_handle();
+    this.resetPR();
 
+    // Keeps filters and open entries when the panel is shown again; a new PR resets them.
     this.poller = createPoller({
       modId: "pr-reviews",
-      shown: () => isShown("pr-reviews"),
       every: FETCH_EVERY,
       key: () => {
         const tg = spaceInfo();
@@ -66,20 +57,15 @@ export default class PrReviews extends View {
         this.resetPR();
         this.error = k ? null : "No repo detected for this space";
       },
-      onLoadingChange: (v) => {
-        this.loading = v;
-      },
       fetch: async (_cx, _key, isCurrent) => {
         const target = spaceInfo();
-        if (!target) return;
-        if (!target.pr) {
-          this.pr = null;
+        if (!target?.pr) {
           this.error = "No open PR for this branch";
           return;
         }
         try {
           const pr = await fetchPR(target.repo, target.pr);
-          if (!isCurrent() || JSON.stringify(spaceInfo()) !== JSON.stringify(target)) return;
+          if (!isCurrent()) return;
           this.pr = pr;
           this.error = pr ? null : "PR not found";
         } catch (e) {
@@ -109,21 +95,25 @@ export default class PrReviews extends View {
     this.section = "overview";
   }
 
+  setNotice(text) {
+    this.notice = text;
+    this.noticeSince = Date.now();
+  }
+
   requestReviewAgain(login, cx) {
     if (this.mutating || !this.pr) return;
-    const spaceId = spaces().find((s) => s.active)?.id ?? null;
+    const spaceId = activeSpace()?.id;
     this.mutating = true;
     this.error = null;
     cx.notify();
     cx.spawn(async (cx) => {
       try {
         await requestReviewAgainApi(this.pr.repository, this.pr.number, login);
-        if (spaces().find((s) => s.active)?.id !== spaceId) return;
-        this.notice = `Asked ${login} to review again.`;
-        this.noticeSince = Date.now();
+        if (activeSpace()?.id !== spaceId) return;
+        this.setNotice(`Asked ${login} to review again.`);
         this.poller.refresh(cx);
       } catch (e) {
-        if (spaces().find((s) => s.active)?.id === spaceId) this.error = e.message;
+        if (activeSpace()?.id === spaceId) this.error = e.message;
       } finally {
         this.mutating = false;
         cx.notify();
@@ -131,51 +121,21 @@ export default class PrReviews extends View {
     });
   }
 
+  // No picker: a person's review gets /review-judge <id>; a bot's gets /pr-babysit for the whole PR.
   addressReview(entry) {
-    const target = spaceInfo();
-    const space = spaces().find((s) => s.active);
-    if (!target || !space) return;
     const argv = isBot(who(entry)) ? [...BOT_ARGV, "/pr-babysit"] : [...HUMAN_ARGV, `/review-judge ${entry.id}`];
-    launchAgent({ spaceId: space.id, cwd: target.cwd, argv });
+    launchAgent({ cwd: spaceInfo()?.cwd, argv });
   }
 
   render() {
-    const t = theme();
-    const target = spaceInfo();
-    const activeSpace = spaces().find((s) => s.active) ?? null;
-    const prAgents = this.pr ? agentsOnPR({ agents: agents(), panes: panes(), pr: this.pr, space: activeSpace?.id }) : [];
-
-    const root = Panel("pr-reviews").child(
-      PanelHeader()
-        .child(div().font_semibold().child(target?.pr ? `PR Reviews · #${target.pr}` : "PR Reviews"))
-        .child(div().flex_1())
-        .child(IconButton({
-          id: "pr-reviews-refresh",
-          icon: REFRESH_ICON,
-          label: "Refresh",
-          spinning: this.loading,
-          disabled: !target,
-          onClick: (cx) => this.poller.refresh(cx),
-        })),
-    );
-
-    const body = v_flex().id("pr-reviews-body").flex_1().min_h(0).overflow_y_scrollbar().p(0);
-    if (!target?.pr) {
-      body.p(8).child(Message(this.error ?? "No open PR for this branch"));
-      return root.child(body);
-    }
-    if (this.loading && !this.pr) {
-      body.child(Busy("Loading…"));
-      return root.child(body);
-    }
-    if (!this.pr) {
-      body.p(8).child(Message(this.error ?? "PR not found", Boolean(this.error)));
-      return root.child(body);
-    }
-
     const state = {
+      target: spaceInfo(),
       pr: this.pr,
-      prAgents,
+      loading: this.poller.state.loading,
+      error: this.error,
+      notice: this.notice,
+      section: this.section,
+      prAgents: this.pr ? agentsOnPR({ agents: agents(), panes: panes(), pr: this.pr, space: activeSpace()?.id }) : [],
       mutating: this.mutating,
       closedGroups: this.closedGroups,
       entryOpen: this.entryOpen,
@@ -186,12 +146,19 @@ export default class PrReviews extends View {
       menuIndex: this.menuIndex,
       menuFocus: this.menuFocus,
     };
-
+    const flip = (map, id, cx) => {
+      map[id] = !map[id];
+      cx.notify();
+    };
     const handlers = {
+      onRefresh: (cx) => this.poller.refresh(cx),
+      onSection: (id, cx) => {
+        this.section = id;
+        cx.notify();
+      },
       onOpenUrl: (cx, url) => openUrl(cx, url),
       onToggleGroup: (key, cx) => {
-        if (this.closedGroups.has(key)) this.closedGroups.delete(key);
-        else this.closedGroups.add(key);
+        if (!this.closedGroups.delete(key)) this.closedGroups.add(key);
         cx.notify();
       },
       onFocusAgent: (agent) => run("agent.focus", { terminal: agent.address }),
@@ -216,35 +183,13 @@ export default class PrReviews extends View {
       },
       onCopyLink: (url, cx) => {
         cx.write_to_clipboard(url);
-        this.notice = "Comment link copied.";
-        this.noticeSince = Date.now();
+        this.setNotice("Comment link copied.");
         cx.notify();
       },
-      onToggleEntry: (id, cx) => {
-        this.entryOpen[id] = !this.entryOpen[id];
-        cx.notify();
-      },
-      onToggleDrawer: (id, cx) => {
-        this.drawerOpen[id] = !this.drawerOpen[id];
-        cx.notify();
-      },
+      onToggleEntry: (id, cx) => flip(this.entryOpen, id, cx),
+      onToggleDrawer: (id, cx) => flip(this.drawerOpen, id, cx),
       onAddressReview: (entry) => this.addressReview(entry),
     };
-
-    const tab = (id, label) => div().id(`pr-${id}`).h(32).flex_none().mb(-1).px(0).gap(6).items_center()
-      .border_b(2).border_color(this.section === id ? t.foreground : t.background)
-      .text_size(TEXT.small).text_color(this.section === id ? t.foreground : t.muted).cursor_pointer()
-      .hover((s) => s.text_color(t.foreground)).on_click((_e, cx) => { this.section = id; cx.notify(); }).child(label);
-
-    root.child(renderAbout(state, t, handlers));
-    if (this.error) root.child(Message(this.error, true).px(14));
-    if (this.notice) root.child(Message(this.notice).px(14));
-    root.child(h_flex().id("pr-detail-tabs").flex_none().px(14).pt(8).gap(16).items_center().border_b(1).border_color(t.border)
-      .child(tab("overview", "Overview")).child(tab("conversation", "Comments")));
-    if (this.section === "conversation") root.child(renderFilters(state, t, handlers));
-    const content = v_flex().id(`pr-detail-${this.section}`).flex_1().min_w(0).min_h(0).overflow_y_scrollbar().p(6);
-    if (this.section === "conversation") renderConversation(content, state, t, handlers);
-    else renderOverview(content, state, t, handlers);
-    return root.child(content);
+    return renderPanel(state, theme(), handlers);
   }
 }

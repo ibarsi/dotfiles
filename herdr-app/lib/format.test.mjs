@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dateKey, money, plural, relTime } from "./format.js";
+import { plural, relTime } from "./format.js";
 
 test("relTime formats boundaries", () => {
   const now = 1_700_000_000_000;
@@ -18,16 +18,4 @@ test("plural handles singular and plural counts", () => {
   assert.equal(plural(1, "pod"), "1 pod");
   assert.equal(plural(0, "pod"), "0 pods");
   assert.equal(plural(2, "pod"), "2 pods");
-});
-
-test("dateKey formats local calendar date", () => {
-  assert.equal(dateKey(new Date(2026, 0, 5)), "2026-01-05");
-  assert.equal(dateKey(new Date(2026, 10, 29)), "2026-11-29");
-});
-
-test("money formats with thousands separator and two decimals", () => {
-  assert.equal(money(1598.2), "$1,598.20");
-  assert.equal(money(183.65), "$183.65");
-  assert.equal(money(3186.3559860500036), "$3,186.36");
-  assert.equal(money(0.004999), "$0.00");
 });

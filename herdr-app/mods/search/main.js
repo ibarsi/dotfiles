@@ -2,7 +2,6 @@
 import { View } from "gpui-kit";
 import { agents, checking, closeOverlay, hc, panes, props, run, spaces, terminals, theme } from "herdr";
 import { createPopupList } from "./_lib/popup-list.js";
-import { clampSelection } from "./_lib/select.js";
 import { search } from "./model.js";
 import { renderSearch } from "./view.js";
 
@@ -40,7 +39,6 @@ export default class Search extends View {
   init(_props, cx) {
     this.entries = buildEntries();
     this.pending = 0;
-    this.handle = cx.focus_handle();
     this.list = createPopupList({
       placeholder: "Search terminals…",
       rows: () => this.hits().slice(0, MAX_RESULTS),
@@ -78,7 +76,7 @@ export default class Search extends View {
   }
 
   hits() {
-    return search(this.entries, this.list.state.query);
+    return search(this.entries, this.list.query());
   }
 
   pick(hit) {
@@ -89,27 +87,9 @@ export default class Search extends View {
   }
 
   render() {
-    const allHits = this.hits();
-    const hits = allHits.slice(0, MAX_RESULTS);
-    this.list.state.sel = clampSelection(this.list.state.sel, hits.length);
     return renderSearch(
-      {
-        entries: this.entries,
-        pending: this.pending,
-        allHits,
-        hits,
-        sel: this.list.state.sel,
-        list: this.list,
-        handle: this.handle,
-      },
+      { entries: this.entries, pending: this.pending, allHits: this.hits(), hits: this.list.items(), list: this.list },
       theme(),
-      {
-        onKeyDown: (e, cx) => this.list.key(e, cx),
-        onPickIndex: (i, h, cx) => {
-          this.list.state.sel = i;
-          this.pick(h, cx);
-        },
-      },
     );
   }
 }

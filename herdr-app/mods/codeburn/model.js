@@ -1,8 +1,16 @@
 // Pure data shaping for the Code Burn panel: no herdr or gpui imports.
 // Tested standalone with `node --test herdr-app/mods/codeburn/model.test.mjs`.
-import { dateKey, money } from "./_lib/format.js";
 
-export { dateKey, money };
+// Local calendar date (YYYY-MM-DD), not toISOString's UTC date.
+export function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// Built from toFixed: the runtime ignores toLocaleString's options.
+export function money(n) {
+  const [whole, cents] = (n ?? 0).toFixed(2).split(".");
+  return `$${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${cents}`;
+}
 
 // First match wins; device is a regex on the codeburn device name.
 export const PERSONAL = [{ device: /MacBook/i, provider: "codex" }];

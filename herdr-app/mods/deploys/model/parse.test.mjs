@@ -8,7 +8,6 @@ import {
   isUnhealthy,
   isFailed,
   remoteNamespace,
-  remoteApp,
   conditionLines,
 } from "./parse.js";
 
@@ -245,11 +244,9 @@ test("no note without live data, so an unverified bot status reads as such", () 
   assert.equal(tg.note, undefined);
 });
 
-test("remoteNamespace and remoteApp map platform to bnk and other targets by name", () => {
+test("remoteNamespace maps platform to bnk and other targets by name", () => {
   assert.equal(remoteNamespace("platform", 42), "bnk-pr-42");
   assert.equal(remoteNamespace("docs", 42), "docs-pr-42");
-  assert.equal(remoteApp("platform", 42), "max1-dev-us-gcp-e4-bnk-pr-42");
-  assert.equal(remoteApp("docs", 42), "max1-dev-us-gcp-e4-docs-pr-42");
 });
 
 test("conditionLines formats and clips ArgoCD conditions", () => {

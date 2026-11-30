@@ -110,10 +110,9 @@ function drawer(entry, state, t, handlers) {
   return box;
 }
 
-export function renderConversation(body, state, t, handlers) {
+// The Comments tab's children, newest first.
+export function renderConversation(state, t, handlers) {
   const entries = conversationEntries(state.pr, { author: state.author, unresolved: state.unresolved });
-  if (!entries.length) {
-    body.child(Message(state.author || state.unresolved ? "No comments match these filters." : "No comments yet."));
-  }
-  entries.forEach((entry, i) => body.child(entryBlock(entry, state, t, handlers, { divided: i > 0 })));
+  if (!entries.length) return [Message(state.author || state.unresolved ? "No comments match these filters." : "No comments yet.")];
+  return entries.map((entry, i) => entryBlock(entry, state, t, handlers, { divided: i > 0 }));
 }

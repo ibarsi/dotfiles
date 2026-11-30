@@ -5,7 +5,8 @@ export function clampSelection(index, count) {
   return Math.max(0, Math.min(index, count - 1));
 }
 
+// Moves by delta and wraps past either end.
 export function moveSelection(index, delta, count) {
   if (count <= 0) return 0;
-  return Math.max(0, Math.min(index + delta, count - 1));
+  return (((index + delta) % count) + count) % count;
 }

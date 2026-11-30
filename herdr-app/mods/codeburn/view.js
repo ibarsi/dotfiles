@@ -2,7 +2,7 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { theme } from "herdr";
-import { money, plural, relTime } from "./_lib/format.js";
+import { plural, relTime } from "./_lib/format.js";
 import { Busy, IconButton, Link, Message, Panel, PanelHeader, TEXT } from "./_lib/ui.js";
 import {
   RANGES,
@@ -14,6 +14,7 @@ import {
   mergeDeviceRepos,
   mergeLiveSessions,
   modelBreakdown,
+  money,
   monthName,
   projectMonth,
   providerOfModel,

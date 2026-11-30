@@ -29,6 +29,56 @@ describe("importsOf", () => {
 		].join("\n");
 		assert.deepEqual(importsOf(src), ["./_lib/x.js", "./y.js", "../_lib/z.js"]);
 	});
+
+	it("counts side-effect imports and skips commented-out ones", () => {
+		const src = [
+			'import "./_lib/side.js";',
+			'// import { old } from "./_lib/old.js";',
+			'/* import { gone } from "./_lib/gone.js"; */',
+		].join("\n");
+		assert.deepEqual(importsOf(src), ["./_lib/side.js"]);
+	});
+});
+
+// Catches a renamed or removed lib export offline; herdr-app check needs the app.
+describe("lib imports", () => {
+	const here = path.dirname(new URL(import.meta.url).pathname);
+	const jsFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+		e.isDirectory() ? (e.name === "_lib" ? [] : jsFiles(path.join(dir, e.name)))
+			: e.name.endsWith(".js") ? [path.join(dir, e.name)] : []);
+	for (const top of ["templates", "mods"]) {
+		it(`${top}/ imports only names that lib exports`, () => {
+			for (const file of jsFiles(path.join(here, top))) {
+				const src = fs.readFileSync(file, "utf8");
+				for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*"(?:\.\.?\/)+_lib\/([^"]+)"/g)) {
+					if (m[2] === "registry.js") continue;
+					const lib = fs.readFileSync(path.join(here, "lib", m[2]), "utf8");
+					for (const name of m[1].split(",").map((s) => s.trim()).filter(Boolean)) {
+						assert.match(lib, new RegExp(`export (const|function|class) ${name}\\b`), `${path.relative(here, file)}: lib/${m[2]} has no export ${name}`);
+					}
+				}
+			}
+		});
+	}
+});
+
+describe("plan manifest rules", () => {
+	it("reports a popup with no key", () => {
+		const root = makeRoot({
+			"mods.json": JSON.stringify([{ name: "p", kind: "popup" }]),
+			"mods/p/main.js": "export default 1;\n",
+		});
+		assert.ok(plan(root).fatalProblems.includes("mods.json popup p has no key"));
+	});
+
+	it("reports a lib file that imports outside lib", () => {
+		const root = makeRoot({
+			"mods.json": JSON.stringify([{ name: "a", kind: "panel", title: "A", icon: "mods/a/i.svg" }]),
+			"lib/x.js": 'import { y } from "../y.js";\n',
+			"mods/a/main.js": 'import { x } from "./_lib/x.js";\n',
+		});
+		assert.ok(plan(root).fatalProblems.some((p) => p.startsWith("lib/x.js imports ../y.js")));
+	});
 });
 
 describe("plan", () => {

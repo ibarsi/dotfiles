@@ -23,4 +23,6 @@ export function parseApps(stdout) {
   );
 }
 
-export const prApp = (pr) => `max1-dev-us-gcp-e4-bnk-pr-${pr}`;
+// The ArgoCD app of a PR's branch deploy target (platform is the bank).
+export const remoteApp = (target, pr) =>
+  target === "platform" ? `max1-dev-us-gcp-e4-bnk-pr-${pr}` : `max1-dev-us-gcp-e4-${target}-pr-${pr}`;

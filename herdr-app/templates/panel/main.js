@@ -1,7 +1,7 @@
 // __TITLE__ panel: state, polling, and event wiring.
 import { View } from "gpui-kit";
 import { checking, theme } from "herdr";
-import { createPoller, isShown, spaceInfo } from "./_lib/panel.js";
+import { createPoller, spaceInfo } from "./_lib/panel.js";
 import { summarize } from "./model.js";
 import { renderPanel } from "./view.js";
 
@@ -11,26 +11,22 @@ export default class PanelMod extends View {
   init(_props, cx) {
     this.data = null;
     this.error = null;
-    this.loading = false;
+    // Fetches on open, when the active space's repo or branch changes, and every minute while shown.
     this.poller = createPoller({
       modId: "__NAME__",
-      shown: () => isShown("__NAME__"),
       every: FETCH_EVERY,
       key: () => {
         const info = spaceInfo();
         return info ? `${info.repo}@${info.branch}` : null;
       },
-      onReset: () => {
+      onReset: (key) => {
         this.data = null;
-        this.error = null;
-      },
-      onLoadingChange: (v) => {
-        this.loading = v;
+        this.error = key ? null : "No repo detected for this space";
       },
       fetch: async (_cx, _key, isCurrent) => {
-        const info = spaceInfo();
+        const data = summarize(spaceInfo()); // replace with an await on exec/loginExec
         if (!isCurrent()) return;
-        this.data = summarize(info);
+        this.data = data;
         this.error = null;
       },
     });
@@ -42,17 +38,9 @@ export default class PanelMod extends View {
 
   render() {
     return renderPanel(
-      {
-        title: "__TITLE__",
-        info: spaceInfo(),
-        data: this.data,
-        error: this.error,
-        loading: this.loading,
-      },
+      { title: "__TITLE__", data: this.data, error: this.error, loading: this.poller.state.loading },
       theme(),
-      {
-        onRefresh: (cx) => this.poller.refresh(cx, { reset: true }),
-      },
+      { onRefresh: (cx) => this.poller.refresh(cx) },
     );
   }
 }

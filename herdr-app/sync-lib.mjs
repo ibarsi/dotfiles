@@ -3,7 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const IMPORT_RE = /\bfrom\s+["']((?:\.\.?\/)+[^"']+)["']/g;
+// Relative `import … from "./x.js"` and side-effect `import "./x.js"`.
+const IMPORT_RE = /\b(?:from|import)\s+["']((?:\.\.?\/)+[^"']+)["']/g;
+// ponytail: drops block comments and whole-line // comments only; an import inside a string still counts.
+const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 const ICON_RE = /_lib\/icons\/([A-Za-z0-9._-]+\.svg)/g;
 
 export function headerFor(relLibPath) {
@@ -16,7 +19,7 @@ export function registryHeader() {
 
 export function importsOf(source) {
 	const out = [];
-	for (const m of source.matchAll(IMPORT_RE)) {
+	for (const m of stripComments(source).matchAll(IMPORT_RE)) {
 		out.push(m[1]);
 	}
 	return out;
@@ -112,7 +115,11 @@ export function plan(root) {
 
 	const keysObj = readKeys(keysPath);
 	for (const entry of manifest) {
-		if (entry.kind === "popup" && entry.key) {
+		if (entry.kind === "popup" && !entry.key) {
+			const msg = `mods.json popup ${entry.name} has no key`;
+			problems.push(msg);
+			fatalProblems.push(msg);
+		} else if (entry.kind === "popup") {
 			if (!hasPopupBinding(keysObj, entry.key, entry.name)) {
 				const msg = `keys.json is missing binding "${entry.key}": "mod.open:${entry.name}"`;
 				problems.push(msg);
@@ -162,7 +169,12 @@ export function plan(root) {
 			}
 			const src = fs.readFileSync(srcPath, "utf8");
 			for (const spec of importsOf(src)) {
-				if (!spec.startsWith("./")) continue;
+				if (!spec.startsWith("./")) {
+					const msg = `lib/${rel} imports ${spec}; lib files may import only ./ siblings`;
+					problems.push(msg);
+					fatalProblems.push(msg);
+					continue;
+				}
 				const depRel = toPosix(path.posix.normalize(path.posix.join(path.posix.dirname(rel), spec)));
 				if (!neededLib.has(depRel)) {
 					neededLib.add(depRel);
@@ -267,7 +279,9 @@ if (isMain) {
 		for (const p of result.problems) console.error(p);
 		process.exit(result.problems.length > 0 ? 1 : 0);
 	}
+	if (result.fatalProblems.length > 0) {
+		for (const p of result.fatalProblems) console.error(p);
+		process.exit(1);
+	}
 	applyPlan(root, result);
-	for (const p of result.fatalProblems) console.error(p);
-	process.exit(result.fatalProblems.length > 0 ? 1 : 0);
 }

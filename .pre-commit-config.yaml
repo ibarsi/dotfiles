@@ -31,5 +31,5 @@ repos:
         name: herdr-app mod tests
         entry: mise run herdr-test
         language: system
-        files: ^herdr-app/(lib/|mods/|mods\.json|keys\.json|sync-lib)
+        files: ^herdr-app/(lib/|mods/|templates/|mods\.json|keys\.json|sync-lib|new-mod)
         pass_filenames: false

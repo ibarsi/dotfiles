@@ -35,11 +35,8 @@ export default class Tabs extends View {
     try { this.panels = JSON.parse(localStorage.getItem("panels") ?? "{}"); } catch { this.panels = {}; }
     if (!this.panels || typeof this.panels !== "object" || Array.isArray(this.panels)) this.panels = {};
     this.swipe = { acc: 0, steps: 0, at: 0, last: 0 };
-    // panel-body only mounts its active child, so pr-reviews' own init() (which
-    // would normally self-register, like deploys' and codeburn's do) never runs until its tab
-    // button already exists — and deploys only escapes that trap because the
-    // sidebar PR chip force-selects it once. my-tabs always mounts, so it seeds
-    // the one-time enable for all three here instead, and drops files/changes (not used here). // panels
+    // panel-body mounts only its active child, so a panel mod's init() cannot add its own button. // panels
+    // my-tabs always mounts: it enables every panel in mods.json and drops files/changes. // panels
     const was = shared("workspace.panels") ?? ["files", "changes"];
     const enabled = was.filter((p) => p !== "files" && p !== "changes");
     for (const p of PANELS.map(p => p.name)) if (!enabled.includes(p)) enabled.push(p); // panels

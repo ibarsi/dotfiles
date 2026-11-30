@@ -1,21 +1,24 @@
 // Pure render functions for the Deploys panel.
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { TEXT, Panel, PanelHeader, Badge, IconButton, Row, Chevron, Link, CodeBlock, Message, Busy } from "./_lib/ui.js";
+import { TEXT, Panel, PanelHeader, Badge, IconButton, Row, Chevron, Link, Message, Busy } from "./_lib/ui.js";
 import { isFailed } from "./model/parse.js";
 import { LOCAL_CONTEXT } from "./model/local.js";
 
 const REFRESH_ICON = "mods/deploys/_lib/icons/refresh.svg";
+
+const CodeBlock = (text, t) => div().flex_none().p(8).rounded(6).bg(t.canvas).text_size(TEXT.small)
+  .font_family("monospace").text_color(t.muted).whitespace_normal().child(text);
 const INVESTIGATE_ICON = "mods/deploys/investigate.svg";
 
 const statusColor = (status, t) =>
   status === "Healthy" || status === "Ready" ? t.ansi2 : status === "Torn down" ? t.dim : t.ansi1;
 
-function stageDetail(state, key) {
+function stageDetail(state, key, t) {
   const content = v_flex().flex_none().pl(22).pr(4).py(2).gap(4);
   if (state.stageLoading[key]) return content.child(Message("Loading…"));
   if (state.stageError[key]) return content.child(Message(state.stageError[key], true));
-  if (state.stageLogs[key] !== undefined) return content.child(CodeBlock(state.stageLogs[key]));
+  if (state.stageLogs[key] !== undefined) return content.child(CodeBlock(state.stageLogs[key], t));
   return content;
 }
 
@@ -35,7 +38,7 @@ function podRow(state, sourceName, tg, pod, t, handlers) {
         color: t.accent ?? t.ansi4,
         onClick: () => handlers.onInvestigatePod(tg, pod),
       }))))
-    .when(open, (el) => el.child(stageDetail(state, key)));
+    .when(open, (el) => el.child(stageDetail(state, key, t)));
 }
 
 function podsBlock(state, sourceName, tg, t, handlers) {
@@ -65,7 +68,7 @@ function stageRow(state, sourceName, tg, stage, t, handlers) {
         color: t.accent ?? t.ansi4,
         onClick: () => handlers.onInvestigateStage(stage),
       }))))
-    .when(open, (el) => el.child(stageDetail(state, key)));
+    .when(open, (el) => el.child(stageDetail(state, key, t)));
 }
 
 function targetBlock(state, sourceName, tg, t, handlers) {

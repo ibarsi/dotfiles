@@ -1,21 +1,29 @@
 // Reopen popup: list stopped agent sessions on every machine and resume one.
-import { View } from "gpui-kit";
-import { checking, closeOverlay, exec, hc, machines, panes, props, run, spaces, theme } from "herdr";
+//
+// Placement: mod.json overlays only take "at": "top" or the pointer, and herdr's
+// window() has no size. So mod.open first shows a 1 px launcher copy that reads
+// gpui's window.viewport_size() in render, then opens the real popup at the
+// bottom right with openOverlay and closes itself.
+import { View, div } from "gpui-kit";
+import { checking, closeOverlay, exec, hc, machines, openOverlay, panes, props, run, spaces, theme } from "herdr";
 import { createPopupList } from "./_lib/popup-list.js";
-import { clampSelection } from "./_lib/select.js";
 import { MACHINE_SCRIPT, buildRows, filterRows, resumeArgv } from "./model.js";
 import { renderReopen } from "./view.js";
 
 const machineLabel = (m) => m ?? "This Mac";
+const POPUP_W = 400;
+const POPUP_H = 500;
+const MARGIN = 16;
 
 export default class Reopen extends View {
   init(_props, cx) {
+    this.launcher = props()?.view !== "list";
+    if (this.launcher) return;
     this.results = [];
     this.finished = [];
     this.loading = new Set();
     this.rowError = new Map();
     this.busy = false;
-    this.handle = cx.focus_handle();
     this.list = createPopupList({
       placeholder: "Filter by title, folder or space…",
       rows: () => this.visibleRows(),
@@ -59,7 +67,7 @@ export default class Reopen extends View {
   }
 
   visibleRows() {
-    return filterRows(this.rows().rows, this.list.state.query);
+    return filterRows(this.rows().rows, this.list.query());
   }
 
   close() {
@@ -89,30 +97,32 @@ export default class Reopen extends View {
     });
   }
 
-  render() {
-    const { rows: all, errors } = this.rows();
-    const rows = filterRows(all, this.list.state.query);
-    this.list.state.sel = clampSelection(this.list.state.sel, rows.length);
+  renderLauncher(cx) {
+    if (!this.opened && props()?.overlay) { // no overlay during `herdr-app check`
+      this.opened = true;
+      const { width, height } = window.viewport_size();
+      const at = { x: Math.max(0, width - POPUP_W - MARGIN), y: Math.max(0, height - POPUP_H - MARGIN) };
+      cx.timer.after(0, () => {
+        closeOverlay(props().overlay);
+        openOverlay({ mod: "reopen", props: { view: "list" }, kind: "popup", at, width: POPUP_W, height: POPUP_H });
+      });
+    }
+    return div().size(1);
+  }
+
+  render(cx) {
+    if (this.launcher) return this.renderLauncher(cx);
     return renderReopen(
       {
-        rows,
-        errors,
+        rows: this.list.items(),
+        errors: this.rows().errors,
         loading: this.loading,
         rowError: this.rowError,
-        sel: this.list.state.sel,
         list: this.list,
-        handle: this.handle,
         now: Date.now(),
       },
       theme(),
-      {
-        onKeyDown: (e, cx) => this.list.key(e, cx),
-        onClose: () => this.close(),
-        onPickIndex: (i, r, cx) => {
-          this.list.state.sel = i;
-          this.resume(r, cx);
-        },
-      },
+      { onClose: () => this.close() },
     );
   }
 }

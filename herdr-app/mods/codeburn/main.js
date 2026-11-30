@@ -1,9 +1,8 @@
 // Code Burn panel: state, polling, and codeburn command wiring.
 import { View } from "gpui-kit";
-import { checking, exec, shared, spaces, theme } from "herdr";
-import { dateKey } from "./_lib/format.js";
-import { createPoller, isShown } from "./_lib/panel.js";
-import { EXPORT_JQ, PERSONAL, rangeFrom } from "./model.js";
+import { checking, exec, shared, theme } from "herdr";
+import { activeSpace, createPoller } from "./_lib/panel.js";
+import { EXPORT_JQ, PERSONAL, dateKey, rangeFrom } from "./model.js";
 import { renderCodeBurn } from "./view.js";
 
 const FETCH_EVERY = 60000;
@@ -27,6 +26,14 @@ f=$(mktemp -t codeburn).json
 trap 'rm -f "$f"' EXIT
 ${RUN} export --format json --from "$1" --to "$2" -o "$f" >/dev/null && jq -c --argjson personal "$3" --arg cutoff "$4" "$5" "$f"`;
 
+// A spawn failure reads as a failed run, so callers check only r.code.
+const runSh = (script, args, opts) =>
+  exec("sh", ["-c", script, "sh", ...args], { timeout: 30000, ...opts }).catch((e) => ({ code: 1, stderr: String(e) }));
+async function runJson(script, args, opts) {
+  const r = await runSh(script, args, opts);
+  try { return r.code === 0 ? JSON.parse(r.stdout) : null; } catch { return null; }
+}
+
 function firstLine(s) {
   return (s ?? "").trim().split("\n")[0] || null;
 }
@@ -38,18 +45,13 @@ export default class CodeBurn extends View {
     this.month = null;
     this.slim = null;
     this.error = null;
-    this.loading = false;
     this.lastFetch = 0;
     this.flipped = new Set();
     this.showQuiet = false;
     this.poller = createPoller({
       modId: "codeburn",
-      shown: () => isShown("codeburn"),
       every: FETCH_EVERY,
       key: () => this.period,
-      onLoadingChange: (v) => {
-        this.loading = v;
-      },
       fetch: async (_cx, period, isCurrent) => {
         await this.fetchPeriod(period, isCurrent);
       },
@@ -78,10 +80,10 @@ export default class CodeBurn extends View {
     const to = dateKey(today);
     const cutoff = new Date(Date.now() - 10 * 60000).toISOString();
     const [rangeR, monthR] = await Promise.all([
-      exec("sh", ["-c", STATUS_SH, "sh", period], { timeout: 30000 }).catch((e) => ({ code: 1, stderr: String(e) })),
+      runSh(STATUS_SH, [period]),
       period === "month"
         ? Promise.resolve(null)
-        : exec("sh", ["-c", STATUS_SH, "sh", "month"], { timeout: 30000 }).catch((e) => ({ code: 1, stderr: String(e) })),
+        : runSh(STATUS_SH, ["month"]),
     ]);
     if (!isCurrent()) return;
     if (rangeR.code !== 0) {
@@ -103,27 +105,11 @@ export default class CodeBurn extends View {
     const localDeviceName = range.combinedDevices?.find((d) => d.local)?.name ?? "";
     const personalProviders = PERSONAL.filter((p) => p.device.test(localDeviceName)).map((p) => p.provider);
     const [remoteResults, exportR, remoteExportResults] = await Promise.all([
-      Promise.all(remoteDevices.map(async (d) => {
-        try {
-          const r = await exec("sh", ["-c", LOCAL_STATUS_SH, "sh", period], { on: d.name, timeout: 30000 });
-          return r.code === 0 ? JSON.parse(r.stdout) : null;
-        } catch {
-          return null;
-        }
-      })),
-      exec("sh", ["-c", EXPORT_SH, "sh", from, to, JSON.stringify(personalProviders), cutoff, EXPORT_JQ], { timeout: 30000 })
-        .catch((e) => ({ code: 1, stderr: String(e) })),
-      Promise.all(remoteDevices.map(async (d) => {
+      Promise.all(remoteDevices.map((d) => runJson(LOCAL_STATUS_SH, [period], { on: d.name }))),
+      runSh(EXPORT_SH, [from, to, JSON.stringify(personalProviders), cutoff, EXPORT_JQ]),
+      Promise.all(remoteDevices.map((d) => {
         const devicePersonal = PERSONAL.filter((p) => p.device.test(d.name)).map((p) => p.provider);
-        try {
-          const r = await exec("sh", ["-c", EXPORT_SH, "sh", to, to, JSON.stringify(devicePersonal), cutoff, EXPORT_JQ], {
-            on: d.name,
-            timeout: 30000,
-          });
-          return r.code === 0 ? JSON.parse(r.stdout) : null;
-        } catch {
-          return null;
-        }
+        return runJson(EXPORT_SH, [to, to, JSON.stringify(devicePersonal), cutoff, EXPORT_JQ], { on: d.name });
       })),
     ]);
 
@@ -162,12 +148,12 @@ export default class CodeBurn extends View {
         month: this.month,
         slim: this.slim,
         error: this.error,
-        loading: this.loading,
+        loading: this.poller.state.loading,
         lastFetch: this.lastFetch,
         flipped: this.flipped,
         showQuiet: this.showQuiet,
         targets: shared("spaces.info"),
-        activeId: spaces().find((s) => s.active)?.id,
+        activeId: activeSpace()?.id,
       },
       theme(),
       {

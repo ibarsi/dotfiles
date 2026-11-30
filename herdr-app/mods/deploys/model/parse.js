@@ -1,6 +1,7 @@
 // Parses the `<!-- branch-deploy-status -->` bot comment into a source-neutral
 // shape: { name, summary, targets: [{ name, status, waves, links, stages }] }.
-// No imports, so it runs in the mod and under `node --test`.
+// Imports only pure lib files, so it runs in the mod and under `node --test`.
+import { plural } from "../_lib/format.js";
 
 const HEALTHY = new Set(["Healthy", "Ready", "Torn down"]);
 export const isUnhealthy = (status) => !HEALTHY.has(status);
@@ -90,13 +91,11 @@ export function reconcileLive(target, apps, parentApp) {
 export function summarize(targets) {
   const bad = targets.filter((tg) => isFailed(tg.status)).length;
   if (!bad) return "✅ All targets healthy";
-  return `❌ ${bad} of ${targets.length} target${targets.length === 1 ? "" : "s"} need attention`;
+  return `❌ ${bad} of ${plural(targets.length, "target")} need attention`;
 }
 
 export const remoteNamespace = (target, pr) => (target === "platform" ? `bnk-pr-${pr}` : `${target}-pr-${pr}`);
 
-export const remoteApp = (target, pr) =>
-  target === "platform" ? `max1-dev-us-gcp-e4-bnk-pr-${pr}` : `max1-dev-us-gcp-e4-${target}-pr-${pr}`;
 
 // ArgoCD conditions explaining why a sync cannot happen, clipped to 400 chars.
 export const conditionLines = (data) =>

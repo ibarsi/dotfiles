@@ -39,9 +39,8 @@ function snippetRow(h, t) {
     );
 }
 
-function resultRow(h, i, state, t, handlers) {
+function resultRow(h, i, on, state, t) {
   const e = state.entries.find((en) => en.address === h.address);
-  const on = i === state.sel;
   return h_flex()
     .id(`search-row-${h.address}`)
     .px(10)
@@ -53,7 +52,7 @@ function resultRow(h, i, state, t, handlers) {
     .cursor_pointer()
     .when(on, (el) => el.bg(t.hover))
     .hover((s) => s.bg(t.hover))
-    .on_click((_e, cx) => handlers.onPickIndex(i, h, cx))
+    .on_click((_e, cx) => state.list.pickAt(i, cx))
     .child(statusDot(e?.status, t))
     .child(
       v_flex()
@@ -127,9 +126,9 @@ function statusLine(entryCount, t) {
     .child(div().child(plural(entryCount, "terminal")));
 }
 
-export function renderSearch(state, t, handlers) {
-  const { allHits, hits, list, handle } = state;
-  const sel = hits[state.sel] ?? null;
+export function renderSearch(state, t) {
+  const { allHits, hits, list } = state;
+  const sel = hits[list.selected()] ?? null;
   const selEntry = sel ? state.entries.find((e) => e.address === sel.address) : null;
 
   const machines = [null, ...new Set(allHits.map((h) => machineOf(h.address)).filter(Boolean))];
@@ -163,16 +162,13 @@ export function renderSearch(state, t, handlers) {
 
   const previewBoxH = items.length ? LIST_MAX_H : EMPTY_H;
 
-  return v_flex()
-    .id("search")
-    .track_focus(handle)
+  return list.frame(v_flex().id("search"))
     .w(POPUP_W)
     .min_h(0)
     .p(16)
     .gap(10)
     .bg(t.popover)
     .text_size(13)
-    .on_key_down(handlers.onKeyDown)
     .child(
       h_flex()
         .h(38)
@@ -203,8 +199,8 @@ export function renderSearch(state, t, handlers) {
             emptyHeight: EMPTY_H,
             emptyText: "No matches",
             width: LIST_W,
-            isSelected: (it, _i, selIdx) => it.kind === "row" && it.index === selIdx,
-            renderItem: (it) => (it.kind === "header" ? groupHeader(it.machine) : resultRow(it.hit, it.index, state, t, handlers)),
+            rowIndex: (it) => (it.kind === "row" ? it.index : null),
+            renderItem: (it, _i, on) => (it.kind === "header" ? groupHeader(it.machine) : resultRow(it.hit, it.index, on, state, t)),
           }),
         )
         .child(previewPane(sel, selEntry, previewBoxH, t)),

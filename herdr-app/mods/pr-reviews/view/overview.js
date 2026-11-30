@@ -1,4 +1,4 @@
-// Pure render functions for the PR Reviews Overview tab.
+// Pure render functions for the PR Reviews header and Overview tab.
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { IconButton, Message, Row, TEXT, alpha } from "../_lib/ui.js";
@@ -7,7 +7,7 @@ import { GroupHeader, Markdown, Stat, codeFont } from "./widgets.js";
 
 const AGENT_COLORS = { working: "working", blocked: "blocked", done: "done" };
 const GITHUB_ICON = "mods/pr-reviews/github.svg";
-const REFRESH_ICON = "mods/pr-reviews/_lib/icons/refresh.svg";
+export const REFRESH_ICON = "mods/pr-reviews/_lib/icons/refresh.svg";
 
 function statsRow(pr, t) {
   const COLORS = { danger: t.ansi1, waiting: t.ansi3, good: t.ansi2, none: t.muted };
@@ -40,43 +40,38 @@ export function renderAbout(state, t, handlers) {
     .child(statsRow(pr, t));
 }
 
-export function renderOverview(body, state, t, handlers) {
+// The Overview tab's children: collapsible Agents, Reviewers and Description groups.
+export function renderOverview(state, t, handlers) {
   const pr = state.pr;
-  let groupsDrawn = 0;
-
-  const group = ({ key, label, count, action }, fill) => {
+  const out = [];
+  const group = ({ key, label, count }, rows) => {
     const open = !state.closedGroups.has(key);
-    body.child(GroupHeader({
+    out.push(GroupHeader({
       id: `pr-group-${key}`,
       label,
       count,
-      action,
       collapsed: !open,
-      divided: groupsDrawn++ > 0,
+      divided: out.length > 0,
       onClick: (cx) => handlers.onToggleGroup(key, cx),
     }));
-    if (open) fill(body);
+    if (open) out.push(...rows());
   };
 
   if (state.prAgents.length) {
-    group({ key: "agents", label: "Agents", count: state.prAgents.length }, (into) => {
-      for (const agent of state.prAgents) {
-        into.child(Row({ id: `pr-agent-${agent.address}`, onClick: () => handlers.onFocusAgent(agent) })
-          .tooltip("Go to this agent")
-          .child(div().size(8).flex_none().mx(3).rounded(4).bg(t[AGENT_COLORS[agent.status] ?? "dim"]))
-          .child(div().flex_1().min_w(0).truncate().child(agentName(agent)))
-          .child(div().flex_none().text_size(TEXT.caption).text_color(t.dim).child(agent.status)));
-      }
-    });
+    group({ key: "agents", label: "Agents", count: state.prAgents.length }, () => state.prAgents.map((agent) =>
+      Row({ id: `pr-agent-${agent.address}`, onClick: () => handlers.onFocusAgent(agent) })
+        .tooltip("Go to this agent")
+        .child(div().size(8).flex_none().mx(3).rounded(4).bg(t[AGENT_COLORS[agent.status] ?? "dim"]))
+        .child(div().flex_1().min_w(0).truncate().child(agentName(agent)))
+        .child(div().flex_none().text_size(TEXT.caption).text_color(t.dim).child(agent.status))));
   }
 
   const reviewers = reviewersOf(pr);
   const open = pr.state === "OPEN";
-  group({ key: "reviewers", label: "Reviewers", count: reviewers.length }, (into) => {
-    if (!reviewers.length) into.child(Message("No reviewers yet."));
-    for (const reviewer of reviewers) {
+  group({ key: "reviewers", label: "Reviewers", count: reviewers.length }, () => (reviewers.length
+    ? reviewers.map((reviewer) => {
       const revState = REVIEW_STATES[reviewer.state] ?? REVIEW_STATES.REQUESTED;
-      into.child(Row({ id: `pr-reviewer-${reviewer.login}` })
+      return Row({ id: `pr-reviewer-${reviewer.login}` })
         .child(div().w(14).flex_none().text_size(11).text_color(t[revState.color] ?? t.muted).child("●"))
         .child(div().flex_1().min_w(0).truncate().tooltip(reviewer.login).child(reviewer.login))
         .child(div().flex_none().text_size(TEXT.caption).text_color(t.dim).child(revState.label))
@@ -86,11 +81,12 @@ export function renderOverview(body, state, t, handlers) {
           label: `Ask ${reviewer.login} to review again`,
           disabled: state.mutating,
           onClick: (cx) => handlers.onRequestReviewAgain(reviewer.login, cx),
-        }))));
-    }
-  });
+        })));
+    })
+    : [Message("No reviewers yet.")]));
 
-  group({ key: "description", label: "Description" }, (into) => {
-    into.child(div().px(8).pt(2).pb(10).min_w(0).child(Markdown(`pr-description-${pr.id}`, pr.body || "No description provided.")));
-  });
+  group({ key: "description", label: "Description" }, () => [
+    div().px(8).pt(2).pb(10).min_w(0).child(Markdown(`pr-description-${pr.id}`, pr.body || "No description provided.")),
+  ]);
+  return out;
 }

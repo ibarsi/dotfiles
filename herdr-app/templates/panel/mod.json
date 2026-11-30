@@ -1,4 +1,1 @@
-{
-  "id": "__NAME__",
-  "name": "__TITLE__"
-}
+{ "place": "none", "title": "__TITLE__" }

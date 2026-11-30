@@ -5,16 +5,18 @@ import { exec } from "herdr";
 // Herdr's own process does not source the shell profile that puts user tools
 // (gh, argocd, kubectl, claude) on PATH. Routing through a login shell resolves
 // PATH as a terminal does; args travel as real argv via "$@", never interpolated.
+// ponytail: a profile that prints to stdout pollutes the output; parsers read the last line or skip short lines.
 const LOGIN_SCRIPT = (bin) => `exec "\${SHELL:-sh}" -lic 'exec ${bin} "$@"' sh "$@"`;
 
-export function loginExec(bin, args = [], opts) {
-  return exec("sh", ["-c", LOGIN_SCRIPT(bin), "sh", ...args], opts);
+// opts.on is a machine name; a falsy value runs on this computer.
+export function loginExec(bin, args = [], opts = {}) {
+  return exec("sh", ["-c", LOGIN_SCRIPT(bin), "sh", ...args], { ...opts, on: opts.on || null });
 }
 
 export const sq = (s) => `'${String(s).replaceAll("'", `'\\''`)}'`;
 
 // pane.split runs argv bare, so the pane closes when the command exits.
-// Run it in bash so the shell takes over after the command finishes.
+// Run it in interactive bash (~/.bashrc fixes PATH), which takes over after the command finishes.
 export const inShell = (argv) => ["bash", "-ic", `${argv.map(sq).join(" ")}; exec bash`];
 
 export function openUrl(cx, url) {

@@ -10,12 +10,14 @@ For authoring rules, shared library layout, and scaffolding a new mod, read [her
 2. Run `bash herdr-app/install.sh` from the repository root (also called by `bootstrap.sh` and `bootstrap-omarchy.sh`). Existing unlinked files move aside as `<name>.backup.<timestamp>`.
 3. Pick the custom layout once: `herdr-app do layout.switch '{"name":"my-main"}'` (or press Ctrl-Shift-L).
 
-Some bindings in `keys.json` use `cmd-…` for macOS; the `ctrl-space` prefix, Alt, and Ctrl-Alt bindings work on both macOS and Linux. On Omarchy, tag `herdr-app` with `+terminal` in `~/.config/hypr/hyprland.lua` so Super-C/V map to `terminal.copy` and `terminal.paste`.
+Some bindings in `keys.json` use `cmd-…` for macOS; the `ctrl-space` prefix, Alt, and Ctrl-Alt bindings work on both macOS and Linux. On Omarchy, Hyprland sends Ctrl-Shift-C/V only to windows tagged `terminal`, so add `o.window("herdr-app", { tag = "+terminal" })` to `~/.config/hypr/hyprland.lua` (not tracked here) for Super-C/V copy and paste.
+
+After step 3, `herdr-update --check` ends with "All customizations fit" on a correctly set up machine.
 
 ## What is tracked
 
-- `keys.json`: linked into `~/.config/herdr-app/`. Adds `ctrl-space` prefix bindings for panes, tabs, spaces, and popups on top of the app defaults.
-- `settings.macos.json` / `settings.linux.json`: linked as `settings.json` per OS. Both use `catppuccin-mocha`, enable font ligatures, and set `worktrees.directory` to `~/worktrees`. Only `zoom`, `font_size`, and `font_weight` may differ (`mise run herdr-settings-check`).
+- `keys.json`: linked into `~/.config/herdr-app/`. On top of the app defaults it adds the Ctrl-Space prefix bindings from the old herdr TUI: split (`h`/`v`, Alt-Enter), close pane (`x`, Alt-Esc), zoom (`z`), new and rename tab (`c`/`r`), close tab (Ctrl-K), new, rename and close space (Shift-C/R/K), the popups (`/` search, `u` reopen), Alt-arrows for tabs and spaces, Ctrl-Alt-arrows to focus panes and Alt-1..9 for tabs. Because the file is edited, app updates no longer add new default shortcuts to it; `herdr-update` lists them so you can add them by hand.
+- `settings.macos.json` / `settings.linux.json`: linked as `settings.json` per OS. Both use `catppuccin-mocha`, enable font ligatures, and set `worktrees.directory` to `~/worktrees`. The app writes through the link, so zoom (Cmd +/-) and other Settings changes land in that platform's file and show up in `git diff`. Only `zoom`, `font_size`, and `font_weight` may differ (`mise run herdr-settings-check`; commit an intentional difference with `SKIP=herdr-settings-sync`).
 - `themes/catppuccin-mocha.json`: generated from [palette.sh](../theme/palette.sh) on install.
 - `mods.json`: manifest of all tracked mods read by `install.sh`, `bootstrap-verify`, `my-tabs`, and `sync-lib.mjs`.
 - `lib/`: shared helpers synced into each mod's `_lib/` folder via `mise run herdr-sync`.
@@ -38,7 +40,7 @@ Shows branch-deploy status from GitHub PR comments reconciled against live ArgoC
 
 Shows the active space's PR with an Overview tab (status, reviewers, active agents, description) and a read-only Comments tab (newest first, author/unresolved filters, diff hunks, and one-click `/review-judge` or `/pr-babysit` agent launches). See [docs/pr-reviews.md](docs/pr-reviews.md).
 
-### Code Burn panel
+### Code Burn panel (`codeburn`)
 
 Shows work (Vertex) coding-agent spend across paired devices: month-to-date and projected total, 30-day trend, per-space burn and live agents, totals, models stacked bar, and projects. See [docs/codeburn.md](docs/codeburn.md).
 
@@ -54,6 +56,8 @@ Opened with `ctrl-space u`. Lists stopped Claude Code, Codex, and Antigravity CL
 
 - `mise run herdr-test`: runs `herdr-sync-check`, all `node --test` suites, and `herdr-app check` on every mod.
 - `herdr-update`: updates `herdr-core` on this computer and connected machines, three-way merges upstream changes into clones (`my-spaces`, `my-tabs`), checks `herdr.d.ts` and `keys.json`, reloads `my-main`, and reports runtime errors. Use `--check` to report only, or `--apply` to accept clean merges and snapshot updates.
-- `ctrl-alt-shift-escape` resets the layout and keys if an invalid edit locks you out.
+- The app does not reload mods through the symlinks. After an edit, switch layouts away and back (`herdr-update --check` does this).
+- An invalid `keys.json` or `settings.json` keeps the last good version and writes the reason to `~/.config/herdr-app/keys.error` or `settings.error`. `ctrl-alt-shift-escape` resets the layout and keys if a binding locks you out.
+- The app updates itself, and its first start after an update rewrites the shipped mods, so run `herdr-update` again after an app restart.
 
 [Repository index](../README.md)

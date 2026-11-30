@@ -2,6 +2,10 @@
 
 `reopen` is a popup mod (`ctrl-space u`) split into `main.js` (per-machine scan and resume), `view.js` (list and footer), and `model.js` (`MACHINE_SCRIPT`, parsers, and space matching, tested in `model.test.mjs`).
 
+## Placement
+
+The popup opens in the bottom-right corner. A `mod.json` overlay takes only `"at": "top"` or the pointer, and herdr's `window()` has no size. So `mod.open` first shows a 1 px launcher copy, which reads gpui's `window.viewport_size()` in `render`. The launcher then opens the real popup (`props.view = "list"`) at the bottom right and closes itself.
+
 ## Data sources
 
 Nothing runs while the popup is closed. On open, `main.js` runs `MACHINE_SCRIPT` once per ready machine (POSIX `sh` using `find`, `stat`, `grep`, `ps`, `sqlite3`, plus `/proc` on Linux or `lsof` on macOS):

@@ -9,9 +9,9 @@ const LIST_H = 300;
 const ROW_H = 34;
 
 export function renderPopup(state, t, handlers) {
-  const { rows, sel, list, handle } = state;
+  const { rows, list } = state;
 
-  const renderRow = (r, i) =>
+  const renderRow = (r, i, on) =>
     h_flex()
       .id(`__NAME__-row-${r.id}`)
       .h(ROW_H)
@@ -19,21 +19,18 @@ export function renderPopup(state, t, handlers) {
       .items_center()
       .rounded(6)
       .cursor_pointer()
-      .when(i === sel, (el) => el.bg(t.hover))
+      .when(on, (el) => el.bg(t.hover))
       .hover((s) => s.bg(t.hover))
-      .on_click((_e, cx) => handlers.onPickIndex(i, r, cx))
+      .on_click((_e, cx) => list.pickAt(i, cx))
       .child(div().truncate().text_size(12).text_color(t.foreground).child(r.label));
 
-  return v_flex()
-    .id("__NAME__")
-    .track_focus(handle)
+  return list.frame(v_flex().id("__NAME__"))
     .w(POPUP_W)
     .h(POPUP_H)
     .p(10)
     .gap(8)
     .bg(t.popover)
     .text_size(12)
-    .on_key_down(handlers.onKeyDown)
     .child(
       h_flex()
         .h(24)
@@ -61,7 +58,6 @@ export function renderPopup(state, t, handlers) {
         maxHeight: LIST_H,
         emptyHeight: LIST_H,
         emptyText: "No items",
-        isSelected: (_it, i, selIdx) => i === selIdx,
         renderItem: renderRow,
       }),
     )

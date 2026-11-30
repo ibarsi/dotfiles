@@ -1,7 +1,8 @@
 // What GitHub's answers mean, as plain functions: no Herdr, no drawing.
 // Adapted from munza/herdr-mods' branch-pr (Apache-2.0): github/model.js, trimmed to
 // this panel's scope (a single PR, no checks/files/merge yet).
-// No imports, so it runs in the mod and under `node --test`.
+// Imports only pure lib files, so it runs in the mod and under `node --test`.
+import { plural } from "./_lib/format.js";
 
 const BOT_LOGINS = new Set(["gemini-code-assist", "maximus-ci-app"]);
 export const isBot = (login) => BOT_LOGINS.has((login ?? "").replace(/\[bot\]$/, ""));
@@ -55,7 +56,7 @@ export function prStats(pr) {
       value: String(unresolved),
       label: "Unresolved",
       tone: unresolved ? "danger" : "none",
-      detail: unresolved ? `${unresolved} unresolved thread${unresolved === 1 ? "" : "s"}` : "No unresolved threads",
+      detail: unresolved ? plural(unresolved, "unresolved thread") : "No unresolved threads",
     },
   ];
 }

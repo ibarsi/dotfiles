@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isPersonal, providerOfModel, splitSpend, dailyWork, projectMonth, money, tokens, monthName, shortDate, rangeFrom, mergeDeviceRepos, mergeLiveSessions, EXPORT_JQ, agents, repoTotals, accuracyNotes, buildSpaces, mergeCurrent, stripPersonal, modelBreakdown, RANK_COLORS } from "./model.js";
+import { isPersonal, providerOfModel, splitSpend, dailyWork, projectMonth, money, dateKey, tokens, monthName, shortDate, rangeFrom, mergeDeviceRepos, mergeLiveSessions, EXPORT_JQ, agents, repoTotals, accuracyNotes, buildSpaces, mergeCurrent, stripPersonal, modelBreakdown, RANK_COLORS } from "./model.js";
 
 test("isPersonal: MacBook codex is personal", () => {
   assert.equal(isPersonal("Igors-MacBook-Pro.local", "codex"), true);
@@ -499,4 +499,9 @@ test("EXPORT_JQ with an empty personal list (e.g. a remote device with no person
   } finally {
     unlinkSync(file);
   }
+});
+
+test("dateKey formats the local calendar date", () => {
+  assert.equal(dateKey(new Date(2026, 0, 5)), "2026-01-05");
+  assert.equal(dateKey(new Date(2026, 10, 29)), "2026-11-29");
 });

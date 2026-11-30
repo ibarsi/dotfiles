@@ -59,11 +59,6 @@ export function Link({ id, label, onClick }) {
     .on_click((_e, cx) => { cx.stop_propagation(); onClick(cx); }).child(label);
 }
 
-export function CodeBlock(text) {
-  const t = theme();
-  return div().flex_none().p(8).rounded(6).bg(t.canvas).text_size(TEXT.small)
-    .font_family("monospace").text_color(t.muted).whitespace_normal().child(text);
-}
 
 export function Message(text, error = false) {
   const t = theme();

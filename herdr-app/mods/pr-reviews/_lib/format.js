@@ -16,13 +16,3 @@ export function relTime(ms, now = Date.now()) {
 export function plural(n, word) {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
-
-// Local calendar date (YYYY-MM-DD), not toISOString's UTC date.
-export function dateKey(d) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-export function money(n) {
-  const [whole, cents] = (n ?? 0).toFixed(2).split(".");
-  return `$${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${cents}`;
-}

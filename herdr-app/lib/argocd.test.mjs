@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { APPS_SH, MGT_CONTEXTS, PICK_CONTEXT, parseApps, prApp } from "./argocd.js";
+import { APPS_SH, MGT_CONTEXTS, PICK_CONTEXT, parseApps, remoteApp } from "./argocd.js";
 
 test("parseApps reads three-column kubectl output and skips short lines", () => {
   const out = "a  Healthy  Synced\nb  Degraded  OutOfSync\n\nbad line\nonlyone\n";
@@ -10,8 +10,9 @@ test("parseApps reads three-column kubectl output and skips short lines", () => 
   });
 });
 
-test("prApp formats the branch-deploy parent app name", () => {
-  assert.equal(prApp(12), "max1-dev-us-gcp-e4-bnk-pr-12");
+test("remoteApp maps platform to bnk and other targets by name", () => {
+  assert.equal(remoteApp("platform", 42), "max1-dev-us-gcp-e4-bnk-pr-42");
+  assert.equal(remoteApp("docs", 42), "max1-dev-us-gcp-e4-docs-pr-42");
 });
 
 test("constants expose management context and shell snippets", () => {
