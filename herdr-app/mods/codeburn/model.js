@@ -1,10 +1,18 @@
-// Pure data shaping for the Code Burn panel: no imports, no gpui, no exec.
-// Takes codeburn's menubar-json/export output and turns it into what the
-// panel renders. Tested standalone with `node --test model.test.mjs`.
+// Pure data shaping for the Code Burn panel: no herdr or gpui imports.
+// Tested standalone with `node --test herdr-app/mods/codeburn/model.test.mjs`.
 
-// First match wins; device is a regex on the codeburn device name. Everything
-// not matched here is work (Vertex). See codeburn/README.md for the pricing
-// override policy this mirrors.
+// Local calendar date (YYYY-MM-DD), not toISOString's UTC date.
+export function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// Built from toFixed: the runtime ignores toLocaleString's options.
+export function money(n) {
+  const [whole, cents] = (n ?? 0).toFixed(2).split(".");
+  return `$${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${cents}`;
+}
+
+// First match wins; device is a regex on the codeburn device name.
 export const PERSONAL = [{ device: /MacBook/i, provider: "codex" }];
 
 export const RANGES = [
@@ -28,6 +36,20 @@ export function providerOfModel(name) {
   return "other";
 }
 
+function addDays(d, n) {
+  const r = new Date(d);
+  r.setDate(r.getDate() + n);
+  return r;
+}
+
+export function rangeFrom(period, today = new Date()) {
+  if (period === "today") return dateKey(today);
+  if (period === "week") return dateKey(addDays(today, -6));
+  if (period === "30days") return dateKey(addDays(today, -29));
+  if (period === "month") return dateKey(new Date(today.getFullYear(), today.getMonth(), 1));
+  return "2000-01-01";
+}
+
 export function splitSpend(combinedDevices) {
   let work = 0;
   let personal = 0;
@@ -40,13 +62,6 @@ export function splitSpend(combinedDevices) {
     }
   }
   return { work, personal, providers };
-}
-
-// Local calendar date, not toISOString's UTC one — codeburn buckets daily
-// history by local day, and toISOString() rolls to tomorrow's date for any
-// evening local time with a negative UTC offset.
-function dateKey(d) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 export function dailyWork(combinedDevices, days = 30, today = new Date()) {
@@ -80,24 +95,9 @@ export function dailyWork(combinedDevices, days = 30, today = new Date()) {
 export function projectMonth(mtd, now = new Date()) {
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  // Elapsed time stays continuous (not rounded to whole days — rounding down
-  // early in the month, e.g. 1.46 elapsed days floored to 1, overprojects by
-  // ~50%). The raw ms difference is corrected for the DST hour a month can
-  // gain or lose (e.g. Nov 1, 2026 in the US) by subtracting the difference
-  // between the two timestamps' UTC offsets, so a transition doesn't masquerade
-  // as an extra hour of spending pace.
   const dstAdjustMs = (monthStart.getTimezoneOffset() - now.getTimezoneOffset()) * 60000;
   const elapsedDays = Math.max(1, (now - monthStart - dstAdjustMs) / 86400000);
   return (mtd / elapsedDays) * daysInMonth;
-}
-
-// Costs in this panel are never negative, so no sign handling is needed.
-// toFixed (plain ECMAScript, not Intl) does the rounding; toLocaleString is
-// avoided because gpui-shell's embedded JS runtime doesn't honor its format
-// options — it silently falls back to raw toString() precision.
-export function money(n) {
-  const [whole, cents] = (n ?? 0).toFixed(2).split(".");
-  return `$${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${cents}`;
 }
 
 export function tokens(n) {
@@ -108,18 +108,6 @@ export function tokens(n) {
   return `${v}`;
 }
 
-// Run against a codeburn `export --format json` file with
-// `jq -c --argjson personal '["codex",...]' --arg cutoff <ISO> "$EXPORT_JQ" <file>`
-// to shrink it from tens of megabytes to the three things the panel needs —
-// cost per repo, cost per session (for completed-session totals) and the
-// last few minutes of per-call records (for live burn rate) — while
-// excluding every record whose provider is in `$personal` (this machine's
-// personal providers, e.g. Codex on a MacBook). codeburn's own `.projects`
-// total mixes every provider together (a repo worked on with both a work and
-// a personal tool shows one combined number), so `projects` is rebuilt from
-// `.records` (which does carry `provider`) instead of read off codeburn's own
-// summary. `.sessions` entries don't carry `provider` themselves, so each
-// session's provider is looked up from its own records first.
 export const EXPORT_JQ = `
 (.records | INDEX(.sessionId) | map_values(.provider)) as $providerBySession
 | {
@@ -155,14 +143,25 @@ export function repoTotals(slim) {
   return totals;
 }
 
-// codeburn's own `combined.combined` block only has coarse totals (cost,
-// calls, tokens) — no per-model, per-project or per-branch breakdown across
-// devices (verified against codeburn 0.9.28's output). This builds that
-// breakdown from each device's own `current` block instead. cacheHitPercent
-// isn't a simple token ratio (codeburn's own value doesn't match
-// cacheRead/total or cacheRead/(cacheRead+input) on real data), so it's
-// approximated as a token-weighted average of each device's own rate rather
-// than guessed at from raw tokens.
+// Merge local uncapped export repo totals with remote devices' topProjects, and
+// extract non-personal live sessions across all devices.
+export function mergeDeviceRepos(slim, rangeDevices) {
+  const repos = repoTotals(slim ?? { projects: [] });
+  for (const d of rangeDevices ?? []) {
+    if (d.local) continue;
+    for (const p of d.payload?.current?.topProjects ?? []) {
+      repos.set(p.name, (repos.get(p.name) ?? 0) + p.cost);
+    }
+  }
+  return repos;
+}
+
+export function mergeLiveSessions(rangeDevices) {
+  return (rangeDevices ?? []).flatMap((d) =>
+    (d.payload?.liveSessions?.sessions ?? []).filter((s) => !isPersonal(d.name, s.provider)),
+  );
+}
+
 export function mergeCurrent(combinedDevices) {
   const totals = { cost: 0, calls: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
   const models = new Map();
@@ -219,13 +218,6 @@ export function mergeCurrent(combinedDevices) {
   };
 }
 
-// Removes every personal (device + provider) contribution from each
-// device's `current` block entirely, so personal spend doesn't show up in
-// Totals, Models, cache-hit rate, or anywhere else `mergeCurrent` feeds —
-// the panel is about work (Vertex) spend. `providerDetails` doesn't carry
-// cacheWriteTokens (verified against real codeburn output), so that one
-// field can't be exactly subtracted; in practice it's negligible for a
-// personal Codex account, which barely uses prompt caching.
 export function stripPersonal(combinedDevices) {
   return (combinedDevices ?? []).map((device) => {
     const c = device.payload?.current;
@@ -252,18 +244,8 @@ export function stripPersonal(combinedDevices) {
   });
 }
 
-// Theme color-token names (read via theme() in ui.js, never a hardcoded hex —
-// see theme/README.md's colour rule), one per rank from highest spend down.
-// None of these is `accent`: that color is reserved for the context-fill bar
-// elsewhere in this panel, so a cost bar is never confused for one.
 export const RANK_COLORS = ["red", "peach", "yellow", "green", "teal", "sky", "sapphire", "lavender", "mauve", "pink"];
 
-// Models, already sorted by cost descending (as codeburn's topModels is),
-// assigned a fixed color by rank for the stacked breakdown bar. Anything past
-// RANK_COLORS.length, plus any gap between the shown models' cost and
-// `totalCost` (unpriced models, or models smaller than the ones shown),
-// collapses into one dim "Other" segment (color: null) so the bar never needs
-// an 11th color and never implies full coverage it doesn't have.
 export function modelBreakdown(models, totalCost) {
   const pct = (cost) => (totalCost > 0 ? (cost / totalCost) * 100 : 0);
   const shown = models.slice(0, RANK_COLORS.length).map((m, i) => ({ name: m.name, cost: m.cost ?? 0, color: RANK_COLORS[i], percent: pct(m.cost ?? 0) }));
@@ -284,9 +266,6 @@ export function accuracyNotes({ providers, unpriced, unclassified }) {
   return notes;
 }
 
-// A space on one of these always shows its repo total: codeburn's byBranch
-// sums every repo that has ever used that branch name, so "master" mixes
-// spend across every project you've ever worked on, open or not.
 export const DEFAULT_BRANCHES = new Set(["main", "master"]);
 
 function repoName(repo) {
@@ -297,23 +276,12 @@ export function buildSpaces({ targets, activeId, byBranch, agents, repos, rangeC
   const targetEntries = Object.entries(targets ?? {});
   const claudeCostByBranch = new Map((byBranch ?? []).map((b) => [b.branch, b.cost]));
 
-  // branch name -> set of repo names currently open on it, to catch the same
-  // branch name shared by two open spaces in different repos.
   const reposByBranch = new Map();
   for (const [, t] of targetEntries) {
     if (!reposByBranch.has(t.branch)) reposByBranch.set(t.branch, new Set());
     reposByBranch.get(t.branch).add(repoName(t.repo));
   }
 
-  // Two open herdr spaces can point at the exact same repo+branch — two tabs
-  // on the same checkout, or the same repo cloned on two machines (confirmed:
-  // a space on the Mac and two on Omen all on usemaximum/maximum's `main`).
-  // codeburn's branch/repo cost is the same either way (byBranch and repo
-  // totals are keyed by name, not by which space asked), so they'd otherwise
-  // show as identical-cost duplicate rows. Grouped by repo+branch first; the
-  // group's cwd names (every member's, not just one — different machines can
-  // have different paths for the "same" checkout) are kept so an agent still
-  // attaches via any of them.
   const groups = new Map();
   for (const [id, t] of targetEntries) {
     const key = `${repoName(t.repo)}::${t.branch}`;
@@ -326,10 +294,6 @@ export function buildSpaces({ targets, activeId, byBranch, agents, repos, rangeC
     const rep = activeMember ?? members[0];
     const name = repoName(rep.repo);
     const shared = DEFAULT_BRANCHES.has(rep.branch) || (reposByBranch.get(rep.branch)?.size ?? 0) > 1;
-    // codeburn's live-session `project` is basename(cwd), not the repo name — a
-    // worktree's folder is usually named after its branch or task, not its
-    // repo — so an agent matches by either the repo name or the worktree's own
-    // folder name, whichever the running session actually reports.
     const cwdNames = new Set(members.map((m) => repoName(m.cwd)));
     rowsById.set(rep.id, { id: rep.id, repo: name, cwdNames, branch: rep.branch, active: Boolean(activeMember), shared, agents: [], rate: 0, cost: 0, claudeCost: 0, liveCost: 0 });
   }
@@ -369,7 +333,7 @@ export function buildSpaces({ targets, activeId, byBranch, agents, repos, rangeC
   const quiet = { count: 0, cost: 0, rows: [] };
   const kept = [];
   for (const row of restRows) {
-    if (row.agents.length === 0 && row.cost <= 0.005) continue; // nothing was ever spent here: not even worth a quiet-space line
+    if (row.agents.length === 0 && row.cost <= 0.005) continue;
     if (row.agents.length === 0 && row.cost < 0.02 * (rangeCost ?? 0)) {
       quiet.count += 1;
       quiet.cost += row.cost;
@@ -391,23 +355,10 @@ export function buildSpaces({ targets, activeId, byBranch, agents, repos, rangeC
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-// Same toLocaleString caveat as money(): built manually, not via Intl.
 export function monthName(d) {
   return MONTH_NAMES[d.getMonth()];
 }
 
 export function shortDate(d) {
   return `${MONTH_NAMES[d.getMonth()].slice(0, 3)} ${d.getDate()}`;
-}
-
-export function ago(ms) {
-  const s = Math.floor(ms / 1000);
-  if (s < 10) return "just now";
-  if (s < 60) return `${s}s ago`;
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  const d = Math.floor(h / 24);
-  return `${d}d ago`;
 }

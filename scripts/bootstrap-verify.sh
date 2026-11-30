@@ -25,11 +25,9 @@ check_link "$HOME/.config/ibarsi-dotfiles/git-stack.gitconfig"
 check_link "$HOME/.config/starship.toml"
 check_link "$HOME/.config/herdr-app/keys.json"
 check_link "$HOME/.config/herdr-app/settings.json"
-check_link "$HOME/.config/herdr-app/mods/my-spaces"
-check_link "$HOME/.config/herdr-app/mods/my-tabs"
-check_link "$HOME/.config/herdr-app/mods/deploys"
-check_link "$HOME/.config/herdr-app/mods/codeburn"
-check_link "$HOME/.config/herdr-app/mods/pr-reviews"
+while IFS= read -r mod; do
+	check_link "$HOME/.config/herdr-app/mods/$mod"
+done < <(jq -r '.[].name' "$DOTFILES_ROOT/herdr-app/mods.json")
 
 check_bin() {
 	if command -v "$1" >/dev/null 2>&1; then

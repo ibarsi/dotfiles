@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  isBot, who, timeAgo, prStatus, unresolvedThreads, reviewersOf, prStats,
+  isBot, who, agentName, prStatus, unresolvedThreads, reviewersOf, prStats,
   authorsOf, conversationEntries, lastLines, agentsOnPR,
   parseDiffHunk, shapePR, QUERY,
 } from "./model.js";
@@ -19,12 +19,11 @@ test("who falls back to 'deleted user' for a null author", () => {
   assert.equal(who({ author: null }), "deleted user");
 });
 
-test("timeAgo formats minutes, hours, days", () => {
-  const now = new Date("2026-01-31T00:00:00Z").getTime();
-  assert.equal(timeAgo("2026-01-31T00:00:00Z", now), "just now");
-  assert.equal(timeAgo("2026-01-30T23:30:00Z", now), "30m ago");
-  assert.equal(timeAgo("2026-01-30T12:00:00Z", now), "12h ago");
-  assert.equal(timeAgo("2026-01-29T00:00:00Z", now), "2d ago");
+test("agentName prefers tab_name, then title, then address", () => {
+  assert.equal(agentName({ tab_name: "tab", title: "t", address: "a" }), "tab");
+  assert.equal(agentName({ title: "t", address: "a" }), "t");
+  assert.equal(agentName({ address: "a" }), "a");
+  assert.equal(agentName({}), "agent");
 });
 
 test("prStatus reads draft/merged/closed/open", () => {

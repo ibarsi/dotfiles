@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isPersonal, providerOfModel, splitSpend, dailyWork, projectMonth, money, tokens, ago, monthName, shortDate, EXPORT_JQ, agents, repoTotals, accuracyNotes, buildSpaces, mergeCurrent, stripPersonal, modelBreakdown, RANK_COLORS } from "./model.js";
+import { isPersonal, providerOfModel, splitSpend, dailyWork, projectMonth, money, dateKey, tokens, monthName, shortDate, rangeFrom, mergeDeviceRepos, mergeLiveSessions, EXPORT_JQ, agents, repoTotals, accuracyNotes, buildSpaces, mergeCurrent, stripPersonal, modelBreakdown, RANK_COLORS } from "./model.js";
 
 test("isPersonal: MacBook codex is personal", () => {
   assert.equal(isPersonal("Igors-MacBook-Pro.local", "codex"), true);
@@ -126,12 +126,32 @@ test("monthName and shortDate avoid toLocaleString (gpui-shell ignores its forma
   assert.equal(shortDate(new Date(2026, 0, 5)), "Jan 5");
 });
 
-test("ago formats elapsed time", () => {
-  assert.equal(ago(5000), "just now");
-  assert.equal(ago(12000), "12s ago");
-  assert.equal(ago(3 * 60000), "3m ago");
-  assert.equal(ago(2 * 3600000), "2h ago");
-  assert.equal(ago(4 * 86400000), "4d ago");
+test("rangeFrom computes start dates for each period", () => {
+  const today = new Date(2026, 10, 18);
+  assert.equal(rangeFrom("today", today), "2026-11-18");
+  assert.equal(rangeFrom("week", today), "2026-11-12");
+  assert.equal(rangeFrom("30days", today), "2026-10-20");
+  assert.equal(rangeFrom("month", today), "2026-11-01");
+  assert.equal(rangeFrom("all", today), "2000-01-01");
+});
+
+test("mergeDeviceRepos combines local slim projects with remote topProjects", () => {
+  const slim = { projects: [{ project: "/Users/me/dotfiles", cost: 10 }] };
+  const devices = [
+    { local: true, name: "mac", payload: { current: { topProjects: [{ name: "dotfiles", cost: 99 }] } } },
+    { local: false, name: "omen", payload: { current: { topProjects: [{ name: "dotfiles", cost: 5 }, { name: "api", cost: 7 }] } } },
+  ];
+  const merged = mergeDeviceRepos(slim, devices);
+  assert.equal(merged.get("dotfiles"), 15);
+  assert.equal(merged.get("api"), 7);
+});
+
+test("mergeLiveSessions drops personal provider sessions", () => {
+  const devices = [
+    { name: "Igors-MacBook-Pro.local", payload: { liveSessions: { sessions: [{ id: "1", provider: "codex" }, { id: "2", provider: "claude" }] } } },
+    { name: "omen", payload: { liveSessions: { sessions: [{ id: "3", provider: "codex" }] } } },
+  ];
+  assert.deepEqual(mergeLiveSessions(devices).map((s) => s.id), ["2", "3"]);
 });
 
 test("agents: active session with recent spend gets a burn rate and fill", () => {
@@ -479,4 +499,9 @@ test("EXPORT_JQ with an empty personal list (e.g. a remote device with no person
   } finally {
     unlinkSync(file);
   }
+});
+
+test("dateKey formats the local calendar date", () => {
+  assert.equal(dateKey(new Date(2026, 0, 5)), "2026-01-05");
+  assert.equal(dateKey(new Date(2026, 10, 29)), "2026-11-29");
 });

@@ -62,9 +62,35 @@ description = "Check herdr-app settings.macos.json and settings.linux.json match
 shell = "bash -c"
 run = "diff -u --label settings.macos.json --label settings.linux.json <(jq -S 'del(.zoom, .font_size, .font_weight)' herdr-app/settings.macos.json) <(jq -S 'del(.zoom, .font_size, .font_weight)' herdr-app/settings.linux.json) || { echo 'herdr-app settings differ beyond zoom, font_size and font_weight. Copy the change to the other file, or if the drift is intentional commit with SKIP=herdr-settings-sync.' >&2; exit 1; }"
 
+[tasks.herdr-sync]
+description = "Copy imported herdr-app/lib files into each mod's _lib folder"
+run = "node herdr-app/sync-lib.mjs"
+
+[tasks.herdr-sync-check]
+description = "Check that herdr-app/_lib copies and mods.json are in sync"
+run = "node herdr-app/sync-lib.mjs --check"
+
+[tasks.herdr-new-mod]
+description = "Scaffold a new herdr-app panel or popup mod"
+run = "bash herdr-app/new-mod.sh"
+
 [tasks.herdr-test]
-description = "Run every herdr-app mod's node tests"
-run = "node --test herdr-app/mods/*/*.test.mjs"
+description = "Check herdr-app sync, run node tests, and check mod loading"
+shell = "bash -c"
+run = """
+set -euo pipefail
+node herdr-app/sync-lib.mjs --check
+shopt -s nullglob
+tests=(herdr-app/sync-lib.test.mjs herdr-app/lib/*.test.mjs herdr-app/mods/*/*.test.mjs herdr-app/mods/*/model/*.test.mjs)
+node --test "${tests[@]}"
+if command -v herdr-app >/dev/null 2>&1; then
+	for m in $(jq -r '.[].name' herdr-app/mods.json); do
+		herdr-app check "herdr-app/mods/$m"
+	done
+else
+	echo "herdr-app not installed: skipped mod load check"
+fi
+"""
 
 [tasks.bootstrap-verify]
 description = "Verify expected post-bootstrap config links/files"

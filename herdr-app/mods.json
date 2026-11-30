@@ -1,0 +1,40 @@
+[
+  {
+    "name": "my-spaces",
+    "kind": "clone",
+    "of": "spaces"
+  },
+  {
+    "name": "my-tabs",
+    "kind": "clone",
+    "of": "tabs"
+  },
+  {
+    "name": "deploys",
+    "kind": "panel",
+    "title": "Deploys",
+    "icon": "mods/deploys/icon.svg"
+  },
+  {
+    "name": "pr-reviews",
+    "kind": "panel",
+    "title": "PR Reviews",
+    "icon": "mods/pr-reviews/icon.svg"
+  },
+  {
+    "name": "codeburn",
+    "kind": "panel",
+    "title": "Code Burn",
+    "icon": "mods/codeburn/icon.svg"
+  },
+  {
+    "name": "search",
+    "kind": "popup",
+    "key": "ctrl-space /"
+  },
+  {
+    "name": "reopen",
+    "kind": "popup",
+    "key": "ctrl-space u"
+  }
+]
