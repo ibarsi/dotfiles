@@ -1,9 +1,9 @@
 window.DOTFILES_DOCS_DATA = {
-  "git_revision": "70273f98c9b855b987b8c0b3c17acdd7bd5b92ce",
-  "source_hash": "b3a7ade21a17",
+  "git_revision": "3fe75d03b61a91b4e69fc3829a96273f73f278a5",
+  "source_hash": "eb60747db450",
   "stats": {
     "aliases": 70,
-    "functions": 46,
+    "functions": 47,
     "git": 56,
     "features": 26,
     "tasks": 20,
@@ -511,6 +511,13 @@ window.DOTFILES_DOCS_DATA = {
       "usage": "benchall [--no-net]",
       "source": "system/.functions",
       "source_kind": "system function"
+    },
+    {
+      "name": "ddpm-reset",
+      "summary": "Reapply DCI-P3 on the Dell S3225QC after a reconnect.",
+      "usage": "",
+      "source": "zsh/aliases.zsh",
+      "source_kind": "zsh function"
     },
     {
       "name": "dnstrace",

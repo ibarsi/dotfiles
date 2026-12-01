@@ -20,6 +20,10 @@ Homebrew supplies autosuggestions, syntax highlighting and FZF completion/keybin
 
 `aiup` upgrades Claude Code, Codex and Grok Build through Homebrew, upgrades CodeBurn through mise, then runs `herdr-update` (herdr-core here and on Omen, plus a [Herdr app compatibility report](../herdr-app/README.md#updating)). Shared `upall` and `dsync` are documented under [system](../system/README.md#maintenance).
 
+## Dell monitor color reset
+
+Run `ddpm-reset` after the Dell S3225QC reconnects to your Mac. The command uses Dell Display and Peripheral Manager (DDPM) to select Standard, then DCI-P3. It requires DDPM and `jq`.
+
 ## Omen remote sessions
 
 
