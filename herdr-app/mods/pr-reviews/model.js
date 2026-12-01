@@ -4,7 +4,7 @@
 // Imports only pure lib files, so it runs in the mod and under `node --test`.
 import { plural } from "./_lib/format.js";
 
-const BOT_LOGINS = new Set(["gemini-code-assist", "maximus-ci-app"]);
+const BOT_LOGINS = new Set(["gemini-code-assist", "maximus-reviewer", "maximus-ci-app"]);
 export const isBot = (login) => BOT_LOGINS.has((login ?? "").replace(/\[bot\]$/, ""));
 
 export const who = (comment) => comment?.author?.login ?? "deleted user";

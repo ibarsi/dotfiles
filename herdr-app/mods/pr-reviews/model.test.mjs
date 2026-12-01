@@ -10,6 +10,7 @@ import {
 test("isBot matches known bot logins and strips a trailing [bot] suffix", () => {
   assert.equal(isBot("gemini-code-assist"), true);
   assert.equal(isBot("gemini-code-assist[bot]"), true);
+  assert.equal(isBot("maximus-reviewer[bot]"), true);
   assert.equal(isBot("maximus-ci-app[bot]"), true);
   assert.equal(isBot("alice"), false);
 });
