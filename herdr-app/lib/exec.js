@@ -16,7 +16,12 @@ export const sq = (s) => `'${String(s).replaceAll("'", `'\\''`)}'`;
 
 // pane.split runs argv bare, so the pane closes when the command exits.
 // Run it in interactive bash (~/.bashrc fixes PATH), which takes over after the command finishes.
-export const inShell = (argv) => ["bash", "-ic", `${argv.map(sq).join(" ")}; exec bash`];
+// env is an object of VAR: value; it is set for the command through bash's own prefix assignment,
+// which also reaches the claude shell function (an `env` word would skip it).
+export const inShell = (argv, env = {}) => {
+  const prefix = Object.entries(env).map(([k, v]) => `${k}=${sq(v)} `).join("");
+  return ["bash", "-ic", `${prefix}${argv.map(sq).join(" ")}; exec bash`];
+};
 
 export function openUrl(cx, url) {
   if (!url) return;

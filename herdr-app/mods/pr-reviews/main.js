@@ -10,7 +10,10 @@ import { renderPanel } from "./view/panel.js";
 const FETCH_EVERY = 60000;
 const NOTICE_MS = 5000;
 const BOT_ARGV = ["agy", "--dangerously-skip-permissions", "-i"]; // agyyolo; agy takes its first prompt only via -i
-const HUMAN_ARGV = ["claude", "--dangerously-skip-permissions", "--model", "opus"]; // ccyolo --model opus
+const HUMAN_ARGV = ["claude", "--dangerously-skip-permissions", "--model", "opus"]; // ccjudge --model opus
+// /review-judge is a judge session: the 1h prompt cache and 200k compact window of the ccjudge alias
+// (dotfiles system/.aliases). Keep the values in step with it. /pr-babysit runs on agy, so it takes none.
+const JUDGE_ENV = { CLAUDE_CODE_PROMPT_CACHE_TTL: "1h", CLAUDE_CODE_AUTO_COMPACT_WINDOW: "200000" };
 
 const gh = (args, opts) => loginExec("gh", args, opts);
 
@@ -123,8 +126,9 @@ export default class PrReviews extends View {
 
   // No picker: a person's review gets /review-judge <id>; a bot's gets /pr-babysit for the whole PR.
   addressReview(entry) {
-    const argv = isBot(who(entry)) ? [...BOT_ARGV, "/pr-babysit"] : [...HUMAN_ARGV, `/review-judge ${entry.id}`];
-    launchAgent({ cwd: spaceInfo()?.cwd, argv });
+    const bot = isBot(who(entry));
+    const argv = bot ? [...BOT_ARGV, "/pr-babysit"] : [...HUMAN_ARGV, `/review-judge ${entry.id}`];
+    launchAgent({ cwd: spaceInfo()?.cwd, argv, env: bot ? {} : JUDGE_ENV });
   }
 
   render() {
