@@ -74,6 +74,8 @@ alias cce="claude -p"
 alias ccr="claude --continue"
 alias ccreview='claude "/review"'
 alias ccyolo="claude --dangerously-skip-permissions"
+# Judge sessions (/factory, /review-judge): 1h prompt cache survives idle waits; compact at 200k.
+alias ccjudge="CLAUDE_CODE_PROMPT_CACHE_TTL=1h CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000 claude --dangerously-skip-permissions"
 
 # Agy CLI
 alias agye="agy -p"
