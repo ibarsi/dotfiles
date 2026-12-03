@@ -1,8 +1,8 @@
 window.DOTFILES_DOCS_DATA = {
-  "git_revision": "3fe75d03b61a91b4e69fc3829a96273f73f278a5",
-  "source_hash": "eb60747db450",
+  "git_revision": "07bbc25d04aa8fe5b33e9c23f407d2ef439f3de3",
+  "source_hash": "f05ff81d59bd",
   "stats": {
-    "aliases": 70,
+    "aliases": 71,
     "functions": 47,
     "git": 56,
     "features": 26,
@@ -93,6 +93,13 @@ window.DOTFILES_DOCS_DATA = {
     {
       "name": "cce",
       "command": "claude -p",
+      "group": "Claude Code CLI",
+      "source": "system/.aliases",
+      "source_kind": "system alias"
+    },
+    {
+      "name": "ccjudge",
+      "command": "CLAUDE_CODE_PROMPT_CACHE_TTL=1h CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000 claude --dangerously-skip-permissions",
       "group": "Claude Code CLI",
       "source": "system/.aliases",
       "source_kind": "system alias"

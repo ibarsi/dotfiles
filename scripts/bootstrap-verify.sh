@@ -62,7 +62,7 @@ fi
 
 # Read once: under pipefail, grep -q exiting early SIGPIPEs gh and fails the check.
 gh_aliases=$(gh alias list 2>/dev/null || true)
-for alias in bd ci mq url; do
+for alias in bd ci mq prv url; do
 	if grep -q "^$alias: " <<<"$gh_aliases"; then
 		echo "✅ gh alias $alias"
 	else
