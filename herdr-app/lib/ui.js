@@ -13,7 +13,7 @@ export const Icon = (path, size = 14) => svg(path).size(size).flex_none();
 
 export function Panel(id) {
   const t = theme();
-  return v_flex().id(id).size_full().min_h(0).overflow_hidden().rounded(10)
+  return v_flex().id(id).size_full().min_h(0).overflow_hidden().rounded_r(10)
     .bg(t.background).border_1().border_color(t.border).text_color(t.foreground).text_size(TEXT.body);
 }
 
