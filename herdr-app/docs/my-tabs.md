@@ -1,10 +1,9 @@
-# my-tabs design notes
+# Unified tabs
 
-`my-tabs` is a clone of Herdr's shipped `tabs` mod. It keeps upstream's tab bar and per-space panel memory, with two small marked customizations:
+`my-tabs` clones Herdr's `sheet-tabs` mod. The active tab follows the terminal program's background. The installer keeps the shipped pane frames and mounts `my-spaces` in the Spaces block.
 
-- `// lib`: imports `PANELS` from `./_lib/registry.js` (generated from `herdr-app/mods.json`).
-- `// panels`: seeds `workspace.panels` on first launch with all panel mods from `mods.json`, filters out the stock `files` and `changes` panels, and renders one panel toggle button per enabled panel in manifest order.
+The buttons come from the panel entries in `herdr-app/mods.json`. When space is limited, the buttons show icons and tooltips. The built-in Herdr layout manages its own Files and Changes controls.
 
-## Why `my-tabs` seeds `workspace.panels`
+Herdr stores panel choices under the `my-tabs` mod ID. The mod restores a saved panel for the first active space and on later space changes. The tab controls and sidebar indicators use the same right panel.
 
-`panel-body` mounts only its active child. A panel mod's `init()` does not run until its tab button already exists and the user opens it. Because `my-tabs` always mounts, seeding `workspace.panels` from `PANELS` in `my-tabs/main.js` ensures every panel button appears on first launch.
+All custom side panels have square left corners where they meet the terminal.

@@ -6,7 +6,7 @@ For authoring rules, shared library layout, and scaffolding a new mod, read [her
 
 ## Installation
 
-1. Install Herdr and launch it once so it writes its shipped mods and layouts.
+1. Install Herdr 0.1.19 or later and launch it once to create its mods and layouts.
 2. Run `bash herdr-app/install.sh` from the repository root (also called by `bootstrap.sh` and `bootstrap-omarchy.sh`). Existing unlinked files move aside as `<name>.backup.<timestamp>`.
 3. Pick the custom layout once: `herdr-app do layout.switch '{"name":"my-main"}'` (or press Ctrl-Shift-L).
 
@@ -28,9 +28,9 @@ After step 3, `herdr-update --check` ends with "All customizations fit" on a cor
 
 Clones Herdr's `spaces` mod and adds PR numbers (coloured by CI, draft, or merge queue), listening ports, deploy/review/conflict icons, a left-edge agent status bar, branch-first titles, and sticky worktree grouping. Click `#PR` to open GitHub, the conflict icon to start a `/rebase` agent, the red magnifier to start `/ci-triage`, or the comment/deploy icons to open the matching panel. See [docs/my-spaces.md](docs/my-spaces.md).
 
-### Tabs bar (`my-tabs`)
+### Unified tabs (`my-tabs`)
 
-Clones Herdr's `tabs` mod, hides the stock Files and Changes panels, and renders toggle buttons for every panel listed in `mods.json` (Deploys, PR Reviews, Code Burn). See [docs/my-tabs.md](docs/my-tabs.md).
+Uses Herdr's `sheet-tabs` mod so the active tab, header, and terminal share one surface. The custom panel buttons are Deploys, PR Reviews, and Code Burn. Each space retains its panel choice. See [docs/my-tabs.md](docs/my-tabs.md).
 
 ### Deploys panel (`deploys`)
 
@@ -55,7 +55,7 @@ Opened with `ctrl-space u`. Lists stopped Claude Code, Codex, and Antigravity CL
 ## Updating
 
 - `mise run herdr-test`: runs `herdr-sync-check`, all `node --test` suites, and `herdr-app check` on every mod.
-- `herdr-update`: updates `herdr-core` on this computer and connected machines, three-way merges upstream changes into clones (`my-spaces`, `my-tabs`), checks `herdr.d.ts` and `keys.json`, reloads `my-main`, and reports runtime errors. Use `--check` to report only, or `--apply` to accept clean merges and snapshot updates.
+- `herdr-update`: updates `herdr-core` on this computer and connected machines, checks upstream changes to the clones, and reports runtime errors. Use `--check` to inspect compatibility without updating the cores. Use `--apply` to accept clean merges and snapshot updates. Both modes regenerate `my-main` and reload it when it is active.
 - The app does not reload mods through the symlinks. After an edit, switch layouts away and back (`herdr-update --check` does this).
 - An invalid `keys.json` or `settings.json` keeps the last good version and writes the reason to `~/.config/herdr-app/keys.error` or `settings.error`. `ctrl-alt-shift-escape` resets the layout and keys if a binding locks you out.
 - The app updates itself, and its first start after an update rewrites the shipped mods, so run `herdr-update` again after an app restart.

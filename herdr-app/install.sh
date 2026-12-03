@@ -6,6 +6,27 @@ DOTFILES_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 source "$DOTFILES_ROOT/theme/palette.sh"
 
 APP_DIR="$HOME/.config/herdr-app"
+layout_json=
+if [[ -f "$APP_DIR/layouts/main.json" ]]; then
+	app_version=$(herdr-app --version 2>/dev/null | awk '{print $2}')
+	panels_json=$(jq '[.[] | select(.kind == "panel") | .name]' "$DOTFILES_ROOT/herdr-app/mods.json")
+	layout_json=$(jq -e --arg v "$app_version" --argjson panels "$panels_json" '
+		def spaces: objects | select(.id == "spaces" and .content == {mod: "sheet-side", props: {part: "spaces"}});
+		def tabs: objects | select(.id == "tabs" and .content.mod == "sheet-tabs");
+		def panel: objects | select(.id == "panel" and .type == "column");
+		def body: objects | select(.id == "panel-body" and .type == "stack" and (.children | type) == "array");
+		if ([.. | spaces] | length) != 1 or ([.. | tabs] | length) != 1
+			or ([.. | panel | .. | body] | length) != 1 then
+			error("herdr-app: the shipped layout needs the unified Spaces, tabs, and panel blocks. Use Herdr 0.1.19 or later.")
+		else
+			(.. | spaces | .content) = {mod: "my-spaces"}
+			| (.. | tabs | .content) = {mod: "my-tabs"}
+			| (.. | panel | .. | body | .children) |=
+				reduce $panels[] as $p (.; if any(.[]; .id == $p) then . else . + [{id: $p, type: "block", content: {mod: $p}}] end)
+			| (.options.pane_gaps.set[]? | .panel.corners.radii | arrays) |= [0, .[1], .[2], 0]
+			| .cloned_from = {name: "main", version: $v}
+		end' "$APP_DIR/layouts/main.json")
+fi
 mkdir -p "$APP_DIR/themes"
 
 # The app applies these live; an invalid edit leaves <name>.error beside it.
@@ -31,20 +52,11 @@ while IFS= read -r mod; do
 	ln -sfn "$DOTFILES_ROOT/herdr-app/mods/$mod" "$APP_DIR/mods/$mod"
 done < <(jq -r '.[].name' "$DOTFILES_ROOT/herdr-app/mods.json")
 
-# my-main is Herdr's main layout with my-spaces in place of spaces, my-tabs in
-# place of tabs, and a panel-body block for each panel in mods.json. Generated
-# from the shipped file (written on app start) so app updates flow through.
-if [[ -f "$APP_DIR/layouts/main.json" ]]; then
-	panels_json=$(jq '[.[] | select(.kind == "panel") | .name]' "$DOTFILES_ROOT/herdr-app/mods.json")
-	jq --arg v "$(herdr-app --version 2>/dev/null | awk '{print $2}')" \
-		--argjson panels "$panels_json" \
-		'(.. | objects | select(.mod? == "spaces") | .mod) = "my-spaces"
-		| (.. | objects | select(.mod? == "tabs") | .mod) = "my-tabs"
-		| (.. | objects | select(.id? == "panel-body") | .children) |=
-			reduce $panels[] as $p (.; if any(.[]; .id == $p) then . else . + [{id: $p, type: "block", content: {mod: $p}}] end)
-		| .cloned_from = {name: "main", version: $v}' \
-		"$APP_DIR/layouts/main.json" >"$APP_DIR/layouts/my-main.json.tmp"
-	mv "$APP_DIR/layouts/my-main.json.tmp" "$APP_DIR/layouts/my-main.json"
+# Write the layout after the links exist so Herdr can load all its mods.
+if [[ -n $layout_json ]]; then
+	layout_tmp=$(mktemp "$APP_DIR/layouts/.my-main.XXXXXX")
+	printf '%s\n' "$layout_json" >"$layout_tmp"
+	mv "$layout_tmp" "$APP_DIR/layouts/my-main.json"
 else
 	echo "herdr-app: launch Herdr.app once, then re-run to generate the my-main layout." >&2
 fi

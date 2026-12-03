@@ -7,7 +7,7 @@
   {
     "name": "my-tabs",
     "kind": "clone",
-    "of": "tabs"
+    "of": "sheet-tabs"
   },
   {
     "name": "deploys",
