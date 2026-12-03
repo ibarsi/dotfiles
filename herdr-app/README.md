@@ -32,6 +32,10 @@ Clones Herdr's `spaces` mod and adds PR numbers (coloured by CI, draft, or merge
 
 Uses Herdr's `sheet-tabs` mod so the active tab, header, and terminal share one surface. The custom panel buttons are Deploys, PR Reviews, and Code Burn. Each space retains its panel choice. See [docs/my-tabs.md](docs/my-tabs.md).
 
+### Pane headers (`my-pane`)
+
+Agent panes use the program icon as the default label. The header also shows any custom pane name, the folder and branch, and the agent state.
+
 ### Deploys panel (`deploys`)
 
 Shows branch-deploy status from GitHub PR comments reconciled against live ArgoCD health, local Kind deploy status, unhealthy pod triage, inline stage/pod logs, and one-click Claude investigation panes. See [docs/deploys.md](docs/deploys.md).

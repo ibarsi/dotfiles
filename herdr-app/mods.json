@@ -10,6 +10,11 @@
     "of": "sheet-tabs"
   },
   {
+    "name": "my-pane",
+    "kind": "clone",
+    "of": "sheet-pane"
+  },
+  {
     "name": "deploys",
     "kind": "panel",
     "title": "Deploys",

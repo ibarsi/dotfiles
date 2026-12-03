@@ -13,6 +13,7 @@ if [[ -f "$APP_DIR/layouts/main.json" ]]; then
 	layout_json=$(jq -e --arg v "$app_version" --argjson panels "$panels_json" '
 		def spaces: objects | select(.id == "spaces" and .content == {mod: "sheet-side", props: {part: "spaces"}});
 		def tabs: objects | select(.id == "tabs" and .content.mod == "sheet-tabs");
+		def pane_header: objects | select(.header.content.mod == "sheet-pane") | .header.content.mod;
 		def panel: objects | select(.id == "panel" and .type == "column");
 		def body: objects | select(.id == "panel-body" and .type == "stack" and (.children | type) == "array");
 		if ([.. | spaces] | length) != 1 or ([.. | tabs] | length) != 1
@@ -21,6 +22,7 @@ if [[ -f "$APP_DIR/layouts/main.json" ]]; then
 		else
 			(.. | spaces | .content) = {mod: "my-spaces"}
 			| (.. | tabs | .content) = {mod: "my-tabs"}
+			| (.. | pane_header) = "my-pane"
 			| (.. | panel | .. | body | .children) |=
 				reduce $panels[] as $p (.; if any(.[]; .id == $p) then . else . + [{id: $p, type: "block", content: {mod: $p}}] end)
 			| (.options.pane_gaps.set[]? | .panel.corners.radii | arrays) |= [0, .[1], .[2], 0]
