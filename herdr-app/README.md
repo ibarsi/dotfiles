@@ -57,6 +57,8 @@ Uses Herdr's `sheet-tabs` mod so the active tab, header, and terminal share one 
 The header shows the program icon when available. If the pane has no icon, the header shows its name.
 The header also shows the folder, branch, and agent state.
 
+`programs.json` sets the Codex icon to a white OpenAI knot on a transparent background. The installer links the override and PNG on macOS and Omarchy. [LobeHub OpenAI icon](https://lobehub.com/icons/openai)
+
 ### Deploys panel (`deploys`)
 
 Shows branch-deploy status from GitHub PR comments reconciled against live ArgoCD health, local Kind deploy status, unhealthy pod triage, inline stage/pod logs, and one-click Claude investigation panes. See [docs/deploys.md](docs/deploys.md).

@@ -25,6 +25,8 @@ check_link "$HOME/.config/ibarsi-dotfiles/git-stack.gitconfig"
 check_link "$HOME/.config/starship.toml"
 check_link "$HOME/.config/herdr-app/keys.json"
 check_link "$HOME/.config/herdr-app/settings.json"
+check_link "$HOME/.config/herdr-app/programs.json"
+check_link "$HOME/.config/herdr-app/my-icons/codex.png"
 check_link "$HOME/.local/bin/herdr-browse"
 while IFS= read -r mod; do
 	check_link "$HOME/.config/herdr-app/mods/$mod"

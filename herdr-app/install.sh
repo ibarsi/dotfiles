@@ -31,13 +31,13 @@ if [[ -f "$APP_DIR/layouts/main.json" ]]; then
 			| .cloned_from = {name: "main", version: $v}
 		end' "$APP_DIR/layouts/main.json")
 fi
-mkdir -p "$APP_DIR/themes"
+mkdir -p "$APP_DIR/themes" "$APP_DIR/my-icons"
 
 # The app applies these live; an invalid edit leaves <name>.error beside it.
 # Settings are per OS: zoom (Cmd/Ctrl +/-) writes through the link, so one
 # shared file would make each machine clobber the other's zoom.
 [[ $(uname -s) == Darwin ]] && os=macos || os=linux
-for f in keys.json settings.json; do
+for f in keys.json settings.json programs.json my-icons/codex.png; do
 	if [[ -f "$APP_DIR/$f" && ! -L "$APP_DIR/$f" ]]; then
 		mv "$APP_DIR/$f" "$APP_DIR/$f.backup.$(date +%Y%m%d%H%M%S)"
 	fi
