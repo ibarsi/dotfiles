@@ -43,6 +43,7 @@ brew "teamookla/speedtest/speedtest" # Ookla network speed testing
 
 # Casks (Apps)
 cask "ghostty"           # GPU-accelerated terminal (replaces iTerm2)
+cask "terminal-browser"
 cask "karabiner-elements" # App-scoped keyboard shortcut remapping
 cask "codex"             # OpenAI Codex CLI
 cask "1password-cli"

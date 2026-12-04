@@ -1,6 +1,6 @@
 {
-  "git_revision": "37f77ed527ab91af9b9f02b481f66aa90e80ce4f",
-  "source_hash": "69c48f251c46",
+  "git_revision": "655fa674b778cb4334abb0b23ea6a63352c2f94b",
+  "source_hash": "dae0a3229bdc",
   "stats": {
     "aliases": 71,
     "functions": 47,
@@ -9,7 +9,7 @@
     "tasks": 20,
     "bootstrap_links": 15,
     "brews": 37,
-    "casks": 26,
+    "casks": 27,
     "platforms": 20
   },
   "aliases": [
@@ -1787,6 +1787,7 @@
     ],
     "casks": [
       "ghostty\"           # GPU-accelerated terminal (replaces iTerm2)",
+      "terminal-browser",
       "karabiner-elements\" # App-scoped keyboard shortcut remapping",
       "codex\"             # OpenAI Codex CLI",
       "1password-cli",

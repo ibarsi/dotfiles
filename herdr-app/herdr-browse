@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+	cat <<'EOF'
+Usage: herdr-browse <URL-or-HTML-file>
+       herdr-browse action <browser-key> -- <command> [args...]
+
+Open a browser pane in the current Herdr App tab and print its browser key.
+Use the key with the action command to control that browser.
+EOF
+}
+
+fail() {
+	printf 'herdr-browse: %s\n' "$*" >&2
+	exit 1
+}
+
+if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+	usage
+	exit 0
+fi
+browser=$(command -v terminal-browser) || fail 'Install terminal-browser on this machine.'
+browser_env=(env -u GHOSTTY_RESOURCES_DIR -u HERDR_PANE_ID -u HERDR_SOCKET_PATH
+	TERM=xterm-256color COLORTERM=truecolor TERM_PROGRAM=herdr)
+if [[ ${1:-} == action ]]; then
+	[[ $# -ge 4 && -n $2 && $3 == -- ]] || {
+		usage >&2
+		exit 2
+	}
+	key=$2
+	shift 3
+	exec "${browser_env[@]}" "$browser" action --browser "$key" -- "$@"
+fi
+
+[[ $# == 1 && -n $1 && $1 != -* ]] || {
+	usage >&2
+	exit 2
+}
+[[ -n ${HC_TERMINAL_ID:-} ]] || fail 'Run this command from a terminal in Herdr App.'
+command -v jq >/dev/null || fail 'Install jq on this machine.'
+
+source=$(hc get "$HC_TERMINAL_ID" --json)
+space=$(jq -r '.labels["herdr.space"] // empty' <<<"$source")
+tab=$(jq -r '.labels["herdr.tab"] // empty' <<<"$source")
+[[ -n $space && -n $tab ]] || fail 'Keep the source terminal in a Herdr App tab first.'
+
+workdir=$(pwd -P)
+target=$1
+if [[ $target != /* && -f $target ]]; then
+	target="$workdir/$target"
+fi
+
+# Herdr App adopts core terminals with these labels on the same machine.
+# Send frames in the terminal stream so a remote client can display them.
+result=$(hc run --bg --json --no-notify --cwd "$workdir" \
+	--label "herdr.space=$space" --label "herdr.tab=$tab" -- \
+	"${browser_env[@]}" \
+	PIXEL_SKIP_GRAPHICS_CHECK=1 TERMINAL_BROWSER_FRAMES=inline "$browser" open "$target")
+terminal=$(jq -er '.address' <<<"$result")
+printf 'Browser pane terminal: %s\n' "$terminal" >&2
+
+# Match only the new terminal's PTY, even when other browsers are open.
+pid=$(hc get "$terminal" --json | jq -er '.pid')
+tty=$(ps -o tty= -p "$pid" | awk '{$1=$1; print}')
+[[ -n $tty && $tty != '??' && $tty != '?' ]] || fail "Could not find the PTY for $terminal."
+tty="/dev/${tty#/dev/}"
+deadline=$((SECONDS + 20))
+while ((SECONDS < deadline)); do
+	if key=$("${browser_env[@]}" "$browser" ls --all --json | jq -er --arg tty "$tty" \
+		'[.browsers[] | select(.tty == $tty and (.tabs | length > 0))] | first | .key'); then
+		printf '%s\n' "$key"
+		exit 0
+	fi
+	state=$(hc get "$terminal" --json | jq -r '.state')
+	[[ $state == live ]] || fail "Browser exited. Read its output with hc read $terminal."
+	sleep 0.25
+done
+fail "Browser did not register before the timeout. Inspect it with hc get $terminal."

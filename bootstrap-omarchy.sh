@@ -36,6 +36,9 @@ bash "$DOTFILES_ROOT/voice-to-text/install.sh"
 echo "Applying CodeBurn pricing overrides..."
 bash "$DOTFILES_ROOT/codeburn/install.sh"
 
+echo "Installing terminal-browser for Herdr App..."
+bash "$DOTFILES_ROOT/herdr-app/install-browser-linux.sh"
+
 echo "Linking Herdr app keys, settings, theme and mods..."
 bash "$DOTFILES_ROOT/herdr-app/install.sh"
 

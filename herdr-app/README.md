@@ -14,6 +14,26 @@ Some bindings in `keys.json` use `cmd-…` for macOS; the `ctrl-space` prefix, A
 
 After step 3, `herdr-update --check` ends with "All customizations fit" on a correctly set up machine.
 
+## Browser panes
+
+From an agent terminal or shell in Herdr App, run `herdr-browse` with a URL or an HTML file path.
+Herdr adds a browser pane to the same tab. The browser runs on the same machine as the source terminal.
+In an Omen tab, `localhost` and relative file paths refer to Omen.
+
+```sh
+browser=$(herdr-browse http://127.0.0.1:3000)
+herdr-browse action "$browser" -- snapshot -i
+```
+
+Keep the returned browser key for later actions. Each call opens a new pane.
+Close the pane when the preview is complete.
+The launcher uses the source terminal's Herdr App labels and sends graphics through the terminal stream.
+This lets a Mac window display browser panes from Omen through its existing Herdr connection.
+The launcher skips the startup graphics probe because the browser can start before Herdr attaches its terminal view.
+
+On macOS, Homebrew installs `terminal-browser` from the Brewfile. On Omarchy, the bootstrap script installs a verified upstream release.
+Both bootstraps link `herdr-browse` in `~/.local/bin`. Run `herdr-browse --help` for the command syntax.
+
 ## What is tracked
 
 - `keys.json`: linked into `~/.config/herdr-app/`. On top of the app defaults it adds the Ctrl-Space prefix bindings from the old herdr TUI: split (`h`/`v`, Alt-Enter), close pane (`x`, Alt-Esc), zoom (`z`), new and rename tab (`c`/`r`), close tab (Ctrl-K), new, rename and close space (Shift-C/R/K), the popups (`/` search, `u` reopen), Alt-arrows for tabs and spaces, Ctrl-Alt-arrows to focus panes and Alt-1..9 for tabs. Because the file is edited, app updates no longer add new default shortcuts to it; `herdr-update` lists them so you can add them by hand.

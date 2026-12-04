@@ -17,6 +17,7 @@ Applies to the entire dotfiles repo.
 - Never hardcode theme hex colours in configs that can read variables — reference `CATPPUCCIN_*` from `theme/palette.sh`. See the colour rule in `theme/README.md`.
 - When user-facing behavior changes, update the owning topic’s `README.md` or linked topic-local docs. Document a workflow once and cross-link related topics. Keep `macos/README.md` and `omarchy/README.md` focused on platform bootstrap, and root `README.md` limited to the landing page, install steps, Quick Commands, linked topic index and the generated platform matrix. See `docs/README.md` for documentation conventions.
 - Herdr app changes: read `herdr-app/AGENTS.md` first. `herdr-app/settings.macos.json` and `settings.linux.json` differ only in `zoom`, `font_size` and `font_weight`; apply any other settings change to both and run `mise run herdr-settings-check`. If the check fails on a commit you didn't author, ask the user whether the drift is intentional before syncing or skipping it.
+- To open a browser pane beside an agent in Herdr App, use `herdr-browse <URL-or-HTML-file>` from the agent terminal. See [Browser panes](herdr-app/README.md#browser-panes).
 - Regenerate `docs/site-data.json` and keep the `docs/` site accurate — and the platform matrix embedded in `README.md` current — when aliases, functions, tasks, bootstrap links, topic install scripts, or user-visible features change. Run `mise run docs-build`.
 
 ## Safety

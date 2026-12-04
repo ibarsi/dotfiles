@@ -25,6 +25,7 @@ check_link "$HOME/.config/ibarsi-dotfiles/git-stack.gitconfig"
 check_link "$HOME/.config/starship.toml"
 check_link "$HOME/.config/herdr-app/keys.json"
 check_link "$HOME/.config/herdr-app/settings.json"
+check_link "$HOME/.local/bin/herdr-browse"
 while IFS= read -r mod; do
 	check_link "$HOME/.config/herdr-app/mods/$mod"
 done < <(jq -r '.[].name' "$DOTFILES_ROOT/herdr-app/mods.json")
@@ -37,6 +38,7 @@ check_bin() {
 		status=1
 	fi
 }
+check_bin terminal-browser "install through the platform bootstrap"
 # macOS-only links; bootstrap-omarchy.sh does not install these.
 if [ "$(uname -s)" = "Darwin" ]; then
 	check_link "$HOME/Library/Application Support/k9s/config.yaml"

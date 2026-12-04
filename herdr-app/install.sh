@@ -6,6 +6,8 @@ DOTFILES_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 source "$DOTFILES_ROOT/theme/palette.sh"
 
 APP_DIR="$HOME/.config/herdr-app"
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$DOTFILES_ROOT/herdr-app/herdr-browse" "$HOME/.local/bin/herdr-browse"
 layout_json=
 if [[ -f "$APP_DIR/layouts/main.json" ]]; then
 	app_version=$(herdr-app --version 2>/dev/null | awk '{print $2}')
