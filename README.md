@@ -130,4 +130,4 @@ Each folder owns its documentation.
 | [docs](docs/README.md) | Reference site and documentation conventions |
 | [.rtk](.rtk/README.md) | RTK command guidance and filters |
 
-Root agent entry points: [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md).
+See [AGENTS.md](AGENTS.md) for repository instructions for agents.

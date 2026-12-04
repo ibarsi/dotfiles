@@ -34,7 +34,8 @@ Uses Herdr's `sheet-tabs` mod so the active tab, header, and terminal share one 
 
 ### Pane headers (`my-pane`)
 
-Agent panes use the program icon as the default label. The header also shows any custom pane name, the folder and branch, and the agent state.
+The header shows the program icon when available. If the pane has no icon, the header shows its name.
+The header also shows the folder, branch, and agent state.
 
 ### Deploys panel (`deploys`)
 
