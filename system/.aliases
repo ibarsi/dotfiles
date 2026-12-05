@@ -64,6 +64,7 @@ alias sshx='TERM=xterm-256color ssh'
 # Codex CLI
 alias cx="codex"
 alias cxe="codex exec"
+alias cxro="codex exec --sandbox read-only --skip-git-repo-check --ephemeral"
 alias cxr="codex resume --last"
 alias cxreview='codex "/review"'
 alias cxyolo="codex --dangerously-bypass-approvals-and-sandbox"
@@ -71,6 +72,7 @@ alias cxyolo="codex --dangerously-bypass-approvals-and-sandbox"
 # Claude Code CLI
 alias cc="claude"
 alias cce="claude -p"
+alias ccro="claude -p --permission-mode plan"
 alias ccr="claude --continue"
 alias ccreview='claude "/review"'
 alias ccyolo="claude --dangerously-skip-permissions"
@@ -79,6 +81,7 @@ alias ccjudge="CLAUDE_CODE_PROMPT_CACHE_TTL=1h CLAUDE_CODE_AUTO_COMPACT_WINDOW=2
 
 # Agy CLI
 alias agye="agy -p"
+alias agyro="agy --mode plan --sandbox --dangerously-skip-permissions -p"
 alias agyr="agy --continue"
 alias agyreview='agy -i "/review"'
 alias agyyolo="agy --dangerously-skip-permissions"
