@@ -42,6 +42,17 @@ transcription, by **`[text.replacements]`** in `~/.config/voxtype/config.toml`
 term list to `~/.config/voxtype/glossary.txt` for the (currently disabled) LLM
 pass described below.
 
+### Running on the CPU
+
+VoxType runs its CPU build (`/usr/lib/voxtype/voxtype-onnx-avx512`), not the CUDA build that `/usr/bin/voxtype`
+starts. The CUDA build kept 4.3 GiB of VRAM even when idle. The [local model](../llama/README.md) needs about
+29 GiB of the 32 GiB card, so the two cannot share the GPU. On this CPU the parakeet model loads in about 2 s,
+and dictation stays fast.
+
+`voxtype-cpu.conf` is a systemd drop-in that replaces the service's `ExecStart`. The installer links it to
+`~/.config/systemd/user/voxtype.service.d/cpu.conf`. To go back to the GPU, remove that link, then run
+`systemctl --user daemon-reload && systemctl --user restart voxtype`.
+
 ### The LLM pass — built, tested, currently OFF
 
 `voxtype-glossary-correct.sh` is a `output.post_process.command` script that

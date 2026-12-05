@@ -45,6 +45,10 @@ install_linux() {
 		ln -sf "$DOTFILES_ROOT/voice-to-text/$unit" "$unit_dir/$unit"
 	done
 
+	# Run voxtype on the CPU, so the GPU stays free for the local model (see README.md, "Running on the CPU").
+	mkdir -p "$unit_dir/voxtype.service.d"
+	ln -sf "$DOTFILES_ROOT/voice-to-text/voxtype-cpu.conf" "$unit_dir/voxtype.service.d/cpu.conf"
+
 	# The LLM correction pass is deliberately NOT wired up. The only local
 	# model available (muse-glimmer) reasons unconditionally, which cost 10s
 	# per dictation for no correction. See README.md > "The LLM pass" before
