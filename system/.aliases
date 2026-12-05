@@ -86,6 +86,11 @@ alias agyr="agy --continue"
 alias agyreview='agy -i "/review"'
 alias agyyolo="agy --dangerously-skip-permissions"
 
+# Pi through mise's `pi` task, in a repo that defines one (it pins Pi and installs the repo's extensions).
+# Pi never asks before a tool call. --approve trusts the repo's own .pi files for the run, so an unattended
+# child does not stop at the trust prompt. PI_SUBAGENT_INHERIT=1 keeps sub-agents on the session's model.
+alias piyolo="PI_SUBAGENT_INHERIT=1 mise run pi -- --approve"
+
 # Mise
 alias ms="mise"
 alias msi="mise install"
