@@ -13,7 +13,8 @@ export DOTFILES="${DOTFILES:-$HOME/dotfiles}"
 # file is POSIX exports that Bash can source.
 [ -r "$DOTFILES/theme/catppuccin.zsh" ] && . "$DOTFILES/theme/catppuccin.zsh"
 
-for file in "$DOTFILES/system/.path" "$DOTFILES/system/.exports" "$DOTFILES/system/.aliases" "$DOTFILES/system/.functions" "$DOTFILES/system/.extra"; do
+# system/.extra comes from bash/env, which ~/.bashrc sources above its interactive guard.
+for file in "$DOTFILES/system/.path" "$DOTFILES/system/.exports" "$DOTFILES/system/.aliases" "$DOTFILES/system/.functions"; do
     [ -r "$file" ] && . "$file"
 done
 

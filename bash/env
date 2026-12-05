@@ -1,0 +1,5 @@
+# shellcheck shell=sh disable=SC1090,SC1091
+# Exports that non-interactive shells (agents, scripts) need too.
+# ~/.bashrc sources this above its interactive guard; bashrc does not load .extra again.
+
+[ -r "${DOTFILES:-$HOME/dotfiles}/system/.extra" ] && . "${DOTFILES:-$HOME/dotfiles}/system/.extra"
