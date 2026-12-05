@@ -24,7 +24,7 @@ bash "$DOTFILES_ROOT/gitmoji/install.sh"
 echo "Linking tmux config..."
 bash "$DOTFILES_ROOT/tmux/install.sh"
 
-echo "Linking the llama.cpp server configuration..."
+echo "Linking the local model endpoint (Inkling 2 Mini)..."
 bash "$DOTFILES_ROOT/llama/install.sh"
 
 echo "Linking Starship prompt..."

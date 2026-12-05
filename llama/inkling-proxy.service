@@ -1,0 +1,9 @@
+[Unit]
+Description=Forward 127.0.0.1:1234 to Inkling 2 Mini, and exit after 15 minutes without a connection
+# Requires= starts the model first. When this proxy exits, nothing needs inkling.service, so it stops
+# (StopWhenUnneeded) and frees the GPU.
+Requires=inkling.service inkling.socket
+After=inkling.service inkling.socket
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd --exit-idle-time=15min 127.0.0.1:8888

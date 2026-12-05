@@ -1,0 +1,9 @@
+[Unit]
+Description=Local model endpoint on 127.0.0.1:1234 (starts Inkling 2 Mini on the first request)
+
+[Socket]
+ListenStream=127.0.0.1:1234
+Service=inkling-proxy.service
+
+[Install]
+WantedBy=sockets.target

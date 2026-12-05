@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Start or stop the Inkling 2 Mini container with MiaAI-Lab's TensorFold recipe, using the settings in inkling.env.
+#
+#   inkling-server start    # what inkling.service runs; returns when the model answers
+#   inkling-server stop
+#
+# The recipe is cloned once into ~/src at a pinned commit. Its first start builds the Docker image (~10 min)
+# and downloads ~20 GB of weights into ~/models/hf, checking the SHA-256 of each file.
+set -euo pipefail
+
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd -P)"
+# shellcheck source=SCRIPTDIR/inkling.env
+source "$here/inkling.env"
+
+RECIPE_REPO="https://github.com/MiaAI-Lab/Inkling-2-Mini-RTX-5090-TensorFold.git"
+RECIPE_REF="86f1d6990c9e298131ac45024b11327a43d412db"
+RECIPE_DIR="$HOME/src/Inkling-2-Mini-RTX-5090-TensorFold"
+
+if [[ ! -d "$RECIPE_DIR/.git" ]]; then
+	git clone -q "$RECIPE_REPO" "$RECIPE_DIR"
+	git -C "$RECIPE_DIR" checkout -q --detach "$RECIPE_REF"
+fi
+[[ "$(git -C "$RECIPE_DIR" rev-parse HEAD)" == "$RECIPE_REF" ]] ||
+	echo "inkling: warning: $RECIPE_DIR is not at the pinned $RECIPE_REF" >&2
+
+# The recipe reads the generic HOST and PORT, and defaults HOST to 0.0.0.0 with no API key. Pin both:
+# the container listens on loopback only, behind the socket on 127.0.0.1:1234.
+export HOST=127.0.0.1 PORT=8888
+export CONTEXT="$INKLING_CONTEXT" PARALLEL=1 VISION=0
+# start.sh refuses to start without ~2 GiB of slack beyond what the engine needs. The engine sizes its prompt
+# cache from the free VRAM and fails cleanly if the model does not fit, so smaller windows can use that slack.
+export MEM_CHECK=0
+
+if [[ "$INKLING_ADAPTER" == 1 ]]; then
+	export MODEL_DIR="$HOME/models/hf/Inkling-2-Mini-pi-merged"
+	export SHARD_SHA256=f93e47608f67cbf999a71f19692de8fce1e757e5d4d8b5934851b1902abda375
+	[[ -f "$MODEL_DIR/config.json" ]] || {
+		echo "inkling: INKLING_ADAPTER=1 but $MODEL_DIR is missing; see README.md, 'The optional pi adapter'" >&2
+		exit 1
+	}
+fi
+
+case "${1:-}" in
+	# start.sh ends with a banner that runs `hostname -I`, which Arch's hostname rejects (exit 64) after the
+	# server is already up. So the server's own health check decides.
+	start) "$RECIPE_DIR/start.sh" || curl -sf --max-time 5 "http://$HOST:$PORT/health" >/dev/null ;;
+	stop) exec "$RECIPE_DIR/stop.sh" ;;
+	*) echo "usage: inkling-server start|stop" >&2; exit 2 ;;
+esac

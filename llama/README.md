@@ -1,145 +1,162 @@
 # llama
 
-A local OpenAI-compatible inference endpoint on `127.0.0.1:1234`, served by
-llama.cpp in router mode on the Omen's RTX 5090.
+A local OpenAI-compatible model endpoint on `127.0.0.1:1234` for coding agents such as Pi. It serves
+[Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) on the Omen's RTX 5090. The first request
+starts the model, and the model leaves the GPU after 15 minutes without a request.
 
-Two tracked files define the configuration. There is no environment file, no
-drop-in, no `~/.config` entry:
+Until 2026-12-05 this endpoint served Muse-Glimmer through llama.cpp. That configuration is archived in
+[`muse/`](muse/README.md), with the steps to restore it.
 
-| File | Installed to | Privileges |
-|------|--------------|------------|
-| `presets.ini` | `~/models/presets.ini` | none |
-| `llama-server.service` | Root-owned copy at `/etc/systemd/system/llama-server.service` | root |
+## What runs
 
-`install.sh` links the presets and copies the unit, and is called from `bootstrap-omarchy.sh`. It backs up existing regular files before replacement and only updates the unit when its contents drift or it is an old symlink. It skips on macOS.
+| Part | What it is |
+|------|------------|
+| Model | Inkling 2 Mini from Thinking Machines: 26.4B parameters, a mixture of experts with about 3.4B active per token, Apache-2.0. Its middle 12 layers run three times for each token. |
+| Weights | The official checkpoint, with NVFP4 experts and MXFP8 in the last 4 layers (19 GB), in `~/models/hf/Inkling-2-Mini`. |
+| Engine | [TensorFold](https://github.com/jschmied/TensorFold), an inference engine with kernels for this model, built by [MiaAI-Lab's RTX 5090 recipe](https://github.com/MiaAI-Lab/Inkling-2-Mini-RTX-5090-TensorFold). It runs in the Docker container `inkling2-mini-tf`. |
+| Drafter | [DFlash2](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2), a 0.49B model for speculative decoding, in `~/models/hf/Inkling-2-Mini-DFlash2`. |
 
-Installing the unit needs root, and the script picks how to ask: `sudo` when
-there's a terminal to type into, and `pkexec`'s graphical dialog when there
-isn't — run from an agent, a hook or a menu entry, where `sudo` has nowhere to
-prompt and simply fails. Either way it's one prompt for the whole job, not one
-per command. If neither route is available the script prints the equivalent
-`sudo` commands and leaves the unit alone rather than half-applying.
+The model does not run on llama.cpp. llama.cpp (and Ollama) can serve a 4-bit GGUF of Inkling, but they have no
+drafter for this model. TensorFold serves the official FP4/FP8 checkpoint directly on the Blackwell tensor cores.
 
-## Applying changes
+Measured on this machine: 229 tok/s decode (352 tok/s on code), a first-token time of about 50 ms, and a cold
+start of about 40 s.
 
-The presets are symlinked and read at server startup. After editing them:
+## Speculative decoding
+
+Each decode step of a large model reads all of its active weights from VRAM, so the step time depends on memory
+bandwidth, not on compute. Speculative decoding uses that spare compute:
+
+1. The drafter, which is small and fast, proposes the next 7 tokens.
+2. Inkling checks all 7 in one pass. That pass costs about the same as one normal step.
+3. Inkling keeps the proposed tokens up to the first one it disagrees with, and adds its own token there.
+
+The output is the same as without the drafter: the recipe's `tools/exact.py` compares drafted replies with
+undrafted ones byte for byte. Only the speed changes. Code gains the most (about 3.5x) because it is
+predictable. Prose gains about 2x.
+
+## Files
+
+| File | Installed to | Purpose |
+|------|--------------|---------|
+| `inkling.socket` | `~/.config/systemd/user/` (link) | Listens on `127.0.0.1:1234` and starts the proxy on the first connection. |
+| `inkling-proxy.service` | same | `systemd-socket-proxyd` forwards to the container on `127.0.0.1:8888`. It exits after 15 minutes without a connection. |
+| `inkling.service` | same | Starts and stops the container through `inkling-server`. `StopWhenUnneeded` stops it when the proxy exits. |
+| `inkling-server` | not installed | Clones the recipe at a pinned commit into `~/src`, sets the serving options and runs the recipe's `start.sh` or `stop.sh`. |
+| `inkling.env` | not installed | The settings: the context window and the adapter flag. |
+
+`install.sh` links the units and enables the socket. It needs no root. `bootstrap-omarchy.sh` calls it.
+
+## How a request flows
+
+1. A client, for example Pi, connects to `127.0.0.1:1234`.
+2. If the model is not running, systemd starts `inkling.service`. The connection waits about 40 s while the
+   weights load and the recipe's smoke test passes.
+3. The proxy forwards the connection to TensorFold on port 8888.
+4. After 15 minutes with no connection, the proxy exits, `inkling.service` stops, and the GPU memory is free.
+
+The socket starts at boot, before login, because lingering is on for this user (`loginctl enable-linger`). The
+first request after a reboot loads the model.
+
+## Settings (`inkling.env`)
+
+| Setting | Default | Meaning |
+|---------|---------|---------|
+| `INKLING_CONTEXT` | `131072` | Tokens in the one context window. Keep the `contextWindow` of the `inkling` provider in `~/.pi/agent/models.json` equal to it. |
+| `INKLING_ADAPTER` | `0` | `1` serves the checkpoint with the pi adapter merged in. |
+
+To apply a change, run `systemctl --user stop inkling`. The next request starts the model with the new settings.
+
+`inkling-server` also sets these recipe options: one stream at a time (`PARALLEL=1`), no vision (`VISION=0`), and
+loopback only.
+
+## VRAM budget
+
+At a 131072-token window the container uses about 28 GB of the 32 GB card:
+
+- 24.9 GiB for the weights, the drafter and the engine.
+- 2.5 GiB for the context window (fp8 KV cache).
+- 3.2 GiB for the prompt cache, which lets a follow-up turn skip the conversation it has already read.
+- 1 GiB kept free.
+
+So nothing else large can use the GPU while the model runs. voxtype runs on the CPU for this reason, with a
+drop-in in `~/.config/systemd/user/voxtype.service.d/cpu.conf`.
+
+If other GPU work needs about 4 GiB, set `INKLING_CONTEXT=98304`. That window loads, but leaves no VRAM for the
+prompt cache, so each turn reads the whole conversation again (about 3 s at 50k tokens). With `65536`, the
+prompt cache gets 0.6 GiB.
+
+## The optional pi adapter
+
+[`harness-hub/Inkling-2-Mini-pi-adapted`](https://huggingface.co/harness-hub/Inkling-2-Mini-pi-adapted)
+(Apache-2.0) is a LoRA adapter for Inkling as the model behind Pi. Reinforcement learning trained it on 1,431 bug-fix
+and security tasks in Pi. It changes only the attention projections, so it changes how the model works, not
+what it knows. Its main effect is less thinking: fewer tool calls, fewer output tokens, and fewer replies cut
+off by the token limit at high effort. It is trained for reasoning effort `high`.
+
+It is off by default. In a plan-execution eval on this machine (19 coding tasks, each graded by tests that the
+model did not see), base Inkling at medium effort did as well or better, and was faster:
+
+| Configuration | Full plans | Short plans | Hard plans | Median time per task |
+|---------------|-----------:|------------:|-----------:|---------------------:|
+| Muse-Glimmer, medium | 8/8 | 6/8 | 2/3 | 110 s |
+| Inkling base, medium | 8/8 | 7/8 | 3/3 | 63 s |
+| Inkling with the adapter, high | 8/8 | 7/8 | 2/3 | 78 s |
+
+TensorFold has no LoRA support, so the adapter is merged into a copy of the checkpoint:
+`~/models/hf/Inkling-2-Mini-pi-merged`. Its shard has the SHA-256 `f93e4760…` that `inkling-server` checks. To use it:
+
+1. Set `INKLING_ADAPTER=1` in `inkling.env`.
+2. Run `systemctl --user stop inkling`.
+3. In Pi, select reasoning effort `high`.
+
+How the merged copy was made, if it needs to be made again:
+
+1. Download `vllm/adapter_config.json` and `vllm/adapter_model.safetensors` from the adapter repo at revision
+   `ecc7355e29ca08cd7dae8ffea342c3e757c242f3` into `~/models/hf/inkling-pi-adapted/vllm`.
+2. Make a reflink copy of the base checkpoint: `cp -r --reflink=always`. The copy takes no extra disk on btrfs.
+3. For each of the 96 adapter targets (`wq_du`, `wk_dv`, `wv_dv`, `wo_ud` in the 24 layers), compute
+   `W + (alpha / r) * B @ A` in FP32 with `alpha / r = 2`. Round it once to BF16 and write it over the tensor's
+   bytes in the copy. The tensors keep their shape and dtype, so the file layout does not change.
+
+BF16 cannot hold most of the very small updates, so the merge is lossy. Check the effect in use before you
+depend on it.
+
+## Using it from Pi
+
+The `inkling` provider in `~/.pi/agent/models.json` points at `http://127.0.0.1:1234/v1`, model
+`Inkling-2-Mini`, with `supportsReasoningEffort` on. Select it with `pi --model inkling/Inkling-2-Mini`. Use
+medium effort for coding: high thinks too long, and low is too shallow.
+
+## Operations
 
 ```bash
-sudo systemctl restart llama-server
+systemctl --user status inkling.socket inkling-proxy.service inkling.service
+journalctl --user -u inkling.service -f          # start log, including the recipe's output
+docker logs -f inkling2-mini-tf                  # engine log, prompt cache statistics
+systemctl --user stop inkling                    # free the GPU now; the next request starts it again
+systemctl --user disable --now inkling.socket    # turn the endpoint off
+curl -s http://127.0.0.1:8888/metrics            # live decode and prefill rates, while it runs
 ```
 
-The systemd unit is a root-owned copy. After editing its tracked source, re-run `bash llama/install.sh`; when it detects drift, it installs the new copy, runs `systemctl daemon-reload`, and restarts the server. A manual copy must likewise be followed by daemon-reload and restart. Restart alone does not apply edits to the repository’s unit file.
+## Known problems
 
-## Why a system unit and not the packaged one
-
-`llama-cpp` ships `/usr/lib/systemd/user/llama-server.service`, which is
-heavily sandboxed — including `ProtectHome=tmpfs`. That makes `~/models`
-invisible to the process, so the packaged unit cannot serve models stored in
-the home directory. This unit replaces it: no sandboxing, `User=ibarsi`, and
-the model directory passed explicitly.
-
-The packaged user unit stays installed but disabled. Don't enable both — they
-would both bind port 1234.
-
-The unit is copied into `/etc/systemd/system` so PID 1 can resolve it before the home directory is mounted, and unprivileged edits to the checkout cannot rewrite the installed unit. Re-running the installer migrates an old symlink to this layout.
-
-## Setting it up on another machine
-
-Assumes the same hardware (RTX 5090, 32 GB VRAM). The tuning below is sized
-for that card; on anything else the context and cache numbers need redoing.
-
-```bash
-sudo pacman -S llama-cpp ggml-cuda
-mkdir -p ~/models/muse-glimmer        # then add the weights, see "Model files"
-bash ~/dotfiles/llama/install.sh
-sudo systemctl enable --now llama-server
-curl -s localhost:1234/v1/models | jq -r '.data[].id'   # expect: muse-glimmer
-```
-
-**If your username isn't `ibarsi`,** the tracked configuration has a catch: the
-paths are baked into the tracked files, and editing them dirties the working
-tree. `/home/ibarsi` appears five times across the two files. Either keep a
-local commit rewriting them:
-
-```bash
-sed -i "s|/home/ibarsi|$HOME|g; s|User=ibarsi|User=$USER|" \
-	~/dotfiles/llama/llama-server.service ~/dotfiles/llama/presets.ini
-```
-
-…or keep machine-local copies of the presets and unit instead, which keeps the repo clean at the cost of manual syncing. The installer already copies the unit but links the presets.
-
-## Model files
-
-Not in this repo and not reproducible from it — roughly 17 GB of GGUF, pulled
-from Hugging Face:
-
-| File | Size | Role |
-|------|------|------|
-| `Muse-Glimmer-30B-UD-Q4_K_XL.gguf` | 15.9 GB | main model |
-| `dflash-kquant.gguf` | 1.6 GB | speculative decoding draft model |
-
-Both go in `~/models/muse-glimmer/`. The pair is not interchangeable:
-`spec-type = draft-dflash` requires this draft model against this main model.
-Copy them from a machine that already has them, or re-download the same
-quants — `~/models/muse-glimmer/.cache/huggingface/` records the exact repo
-revision they came from.
-
-## Tuning notes
-
-`ctx-size = 262144` with `parallel = 2` gives each slot 128K, the model's
-trained context and Pi's `contextWindow`. Two slots cover `pi:until-done`: a
-main turn plus one subagent, the peak concurrency in two weeks of logs. Each
-128K slot costs ~885 MiB of KV at `q8_0` (only 13 of 52 layers are
-full-attention; the rest use a 2K sliding window). The whole load is ~18.3 GiB
-— 14.4 weights, 1.8 KV, 1.6 draft, ~0.6 compute — so it fits beside a desktop
-using ~13 GiB of VRAM. The old 4 × 128K needed ~20.5 GiB and OOMed in warmup
-when Hyprland had bloated to 7 GiB.
-
-`ubatch-size = 256` shrinks the compute buffers (~450 → 350 MiB main) for a
-slightly slower prefill. It doesn't change output; drop it if VRAM is ample.
-
-Leave `n-gpu-layers` pinned. llama.cpp's auto-fit can't measure the dflash
-draft model and under-counts, and when it does act it moves layers to CPU.
-
-`cache-ram = 4096` caps the prompt cache, which holds the saved KV state of idle
-slots so a returning conversation can skip reprocessing. It lives in anonymous
-system RAM, survives `sleep-idle-seconds`, and can only go to swap under memory
-pressure. At 16 GB it sat in zram for days alongside the k8s stack. Raising the
-cap means more cache hits on long contexts and more swap.
-
-`sleep-idle-seconds = 900` unloads the model from VRAM after 15 minutes idle,
-which matters on a laptop that also runs a desktop. First request after a
-sleep pays the reload.
-
-## Multimodal is off
-
-`mmproj-Muse-Glimmer-30B-Q8_0.gguf` (2 GB) lives in `~/models-disabled/`,
-deliberately moved out on 2026-09-08. Vision is therefore unavailable. To
-re-enable, move it back into `~/models/muse-glimmer/` and restore the line
-that was removed from the preset:
-
-```ini
-mmproj = /home/ibarsi/models/muse-glimmer/mmproj-Muse-Glimmer-30B-Q8_0.gguf
-```
+- **A second request at the same time is refused, not queued.** The server has one stream (`PARALLEL=1`). Two
+  Pi sessions or a main agent with a subagent cannot use it at the same time. `PARALLEL=2` with
+  `INKLING_CONTEXT=65536` gives two smaller windows.
+- **A start that fails is retried by each new connection.** If the model cannot load, for example because other
+  GPU work took the VRAM, every request starts a 30 s attempt. Read `journalctl --user -u inkling.service`.
+- **The recipe's last step fails on Arch.** `start.sh` ends with a banner that runs `hostname -I`, which Arch's
+  `hostname` rejects (exit 64) after the server is up. `inkling-server` accepts the start when `/health` answers.
+- **The model always thinks.** Even at reasoning effort `none` it reasons briefly. Give requests a generous
+  `max_tokens`.
+- **The recipe needs 8 GiB of free host RAM while it loads.** If other processes leave less, the load stops.
+- **The prompt cache holds about 150k tokens.** Past that, every turn reads the whole conversation again.
 
 ## Security
 
-The unit binds `127.0.0.1` and sets no `--api-key`. That is only safe because
-of the loopback bind.
-
-**If you change `--host` to `0.0.0.0`, add `--api-key`.** Otherwise the result
-is an unauthenticated inference endpoint reachable by anything on the network,
-which will happily burn the GPU for strangers.
-
-Nothing in these two files is a secret, which is why they're in a public repo.
-Keep it that way: no API keys, no glossary terms, no internal hostnames. The
-gitignored `system/.extra` is where host- and work-specific values belong.
-
-## Known consumer
-
-`voice-to-text/voxtype-glossary-correct.sh` targets this endpoint via
-`VOXTYPE_LLM_ENDPOINT`, but that pass is currently disabled — see
-`voice-to-text/README.md` for why (muse-glimmer reasons unconditionally and
-cannot be told not to). Nothing else on the machine depends on the server.
+The socket and the container bind `127.0.0.1` only, and the server has no API key. The recipe defaults to
+`0.0.0.0`, so `inkling-server` sets `HOST=127.0.0.1` itself and ignores a `HOST` or `PORT` from the shell. Do
+not change the bind address without adding `TENSORFOLD_API_KEY`.
 
 [Omarchy bootstrap](../omarchy/README.md) · [Repository index](../README.md)

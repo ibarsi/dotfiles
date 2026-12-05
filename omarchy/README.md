@@ -17,7 +17,7 @@ The bootstrap resolves its repository root internally. It does not install packa
 3. Install [GitHub CLI aliases and extensions](../gh/README.md) when `gh` is available.
 4. Link [Gitmoji preferences](../gitmoji/README.md).
 5. Link [tmux](../tmux/README.md), preserving the Omarchy base configuration.
-6. Link [llama presets and copy its systemd unit](../llama/README.md); root authentication is needed only when the unit drifts.
+6. Link the [local model endpoint units](../llama/README.md) (Inkling 2 Mini, started on demand) and enable its socket; no root is needed.
 7. Link the shared [Starship prompt](../theme/README.md#starship).
 8. Configure [VoxType vocabulary sync](../voice-to-text/README.md#omarchy---voxtype).
 9. Link the [Herdr app keys, settings, theme and `my-spaces` mod](../herdr-app/README.md); install and launch the app first.
