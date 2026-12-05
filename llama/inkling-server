@@ -26,7 +26,7 @@ fi
 # The recipe reads the generic HOST and PORT, and defaults HOST to 0.0.0.0 with no API key. Pin both:
 # the container listens on loopback only, behind the socket on 127.0.0.1:1234.
 export HOST=127.0.0.1 PORT=8888
-export CONTEXT="$INKLING_CONTEXT" PARALLEL=1 VISION=0
+export CONTEXT="$INKLING_CONTEXT" PARALLEL="$INKLING_PARALLEL" VISION=0
 # start.sh refuses to start without ~2 GiB of slack beyond what the engine needs. The engine sizes its prompt
 # cache from the free VRAM and fails cleanly if the model does not fit, so smaller windows can use that slack.
 export MEM_CHECK=0
