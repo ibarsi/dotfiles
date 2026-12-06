@@ -1,8 +1,8 @@
 window.DOTFILES_DOCS_DATA = {
-  "git_revision": "5b6125f44b9ce09a2f7109839fb320f9e6af36ff",
-  "source_hash": "8c01545459bf",
+  "git_revision": "2c0874748b76eaac3ca77e0d313a9de9361580c6",
+  "source_hash": "82d756cf96f5",
   "stats": {
-    "aliases": 71,
+    "aliases": 75,
     "functions": 47,
     "git": 56,
     "features": 26,
@@ -58,6 +58,13 @@ window.DOTFILES_DOCS_DATA = {
     {
       "name": "agyreview",
       "command": "agy -i \"/review\"",
+      "group": "Agy CLI",
+      "source": "system/.aliases",
+      "source_kind": "system alias"
+    },
+    {
+      "name": "agyro",
+      "command": "agy --mode plan --sandbox --dangerously-skip-permissions -p",
       "group": "Agy CLI",
       "source": "system/.aliases",
       "source_kind": "system alias"
@@ -119,6 +126,13 @@ window.DOTFILES_DOCS_DATA = {
       "source_kind": "system alias"
     },
     {
+      "name": "ccro",
+      "command": "claude -p --permission-mode plan",
+      "group": "Claude Code CLI",
+      "source": "system/.aliases",
+      "source_kind": "system alias"
+    },
+    {
       "name": "ccyolo",
       "command": "claude --dangerously-skip-permissions",
       "group": "Claude Code CLI",
@@ -170,6 +184,13 @@ window.DOTFILES_DOCS_DATA = {
     {
       "name": "cxreview",
       "command": "codex \"/review\"",
+      "group": "Codex CLI",
+      "source": "system/.aliases",
+      "source_kind": "system alias"
+    },
+    {
+      "name": "cxro",
+      "command": "codex exec --sandbox read-only --skip-git-repo-check --ephemeral",
       "group": "Codex CLI",
       "source": "system/.aliases",
       "source_kind": "system alias"
@@ -458,6 +479,13 @@ window.DOTFILES_DOCS_DATA = {
       "name": "path",
       "command": "echo -e ${PATH//:/\\\\n}",
       "group": "tmux",
+      "source": "system/.aliases",
+      "source_kind": "system alias"
+    },
+    {
+      "name": "piyolo",
+      "command": "PI_SUBAGENT_INHERIT=1 mise run pi -- --approve",
+      "group": "Agy CLI",
       "source": "system/.aliases",
       "source_kind": "system alias"
     },
