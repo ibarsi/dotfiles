@@ -63,7 +63,7 @@ first request after a reboot loads the model.
 | Setting | Default | Meaning |
 |---------|---------|---------|
 | `INKLING_CONTEXT` | `131072` | Tokens in each context window. Keep the `contextWindow` of the `inkling` provider in `~/.pi/agent/models.json` equal to it. |
-| `INKLING_PARALLEL` | `2` | Requests served at the same time. Each one reserves a full window of VRAM. |
+| `INKLING_PARALLEL` | `1` | Requests served at the same time. Each one reserves a full window of VRAM. |
 | `INKLING_ADAPTER` | `0` | `1` serves the checkpoint with the pi adapter merged in. |
 
 To apply a change, run `systemctl --user stop inkling`. The next request starts the model with the new settings.
@@ -72,12 +72,12 @@ To apply a change, run `systemctl --user stop inkling`. The next request starts 
 
 ## VRAM budget
 
-With two 131072-token windows the container uses about 29.5 GiB of the 32 GiB card (30.2 GiB in use, measured):
+With the default of one 131072-token stream, the container uses about 27 GiB of the 32 GiB card. Two streams use about 29.5 GiB (30.2 GiB in use, measured):
 
 - 24.9 GiB for the weights, the drafter and the engine.
-- 2.5 GiB for each context window (fp8 KV cache), 5 GiB in all.
-- 1 GiB for the prompt cache, which lets a follow-up turn skip the conversation it has already read. With one
-  window (`INKLING_PARALLEL=1`) it is 3.2 GiB.
+- 2.5 GiB for each context window (fp8 KV cache).
+- The prompt cache, which lets a follow-up turn skip the conversation it has already read. It is 3.2 GiB with one
+  stream and 1 GiB with two.
 - 1 GiB kept free.
 
 So nothing else large can use the GPU while the model runs. voxtype runs on the CPU for this reason, with a
@@ -142,10 +142,9 @@ curl -s http://127.0.0.1:8888/metrics            # live decode and prefill rates
 
 ## Known problems
 
-- **A request that finds every stream busy is refused, not queued.** The server has two streams
-  (`INKLING_PARALLEL=2`), enough for a main agent and one sub-agent. A third request at the same time fails.
-  Two streams leave only 1 GiB for the prompt cache. If other GPU work needs VRAM, set `INKLING_PARALLEL=1`
-  (3.2 GiB of cache) or lower `INKLING_CONTEXT`.
+- **A request that finds every stream busy is refused, not queued.** The server has one stream
+  (`INKLING_PARALLEL=1`), so a sub-agent request fails while the main agent runs. For a main agent plus one
+  sub-agent, set `INKLING_PARALLEL=2`. That costs about 2.5 GiB more VRAM and leaves 1 GiB of prompt cache.
 - **A start that fails is retried by each new connection.** If the model cannot load, for example because other
   GPU work took the VRAM, every request starts a 30 s attempt. Read `journalctl --user -u inkling.service`.
 - **The recipe's last step fails on Arch.** `start.sh` ends with a banner that runs `hostname -I`, which Arch's
