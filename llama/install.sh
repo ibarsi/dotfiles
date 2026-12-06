@@ -2,10 +2,10 @@
 set -euo pipefail
 
 # Local model endpoint on 127.0.0.1:1234: Inkling 2 Mini, started on the first request and stopped after
-# 15 minutes idle. Three systemd user units, linked from this directory; no root needed. See README.md.
+# 15 minutes idle. Three systemd user units, linked from inkling/; no root needed. See README.md.
 
 DOTFILES_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-SOURCE_DIR="$DOTFILES_ROOT/llama"
+SOURCE_DIR="$DOTFILES_ROOT/llama/inkling"
 UNIT_DIR="$HOME/.config/systemd/user"
 
 if [[ "$(uname -s)" != "Linux" ]]; then

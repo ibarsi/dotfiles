@@ -5,7 +5,7 @@ StopWhenUnneeded=yes
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=%h/dotfiles/llama/inkling-server start
-ExecStop=%h/dotfiles/llama/inkling-server stop
+ExecStart=%h/dotfiles/llama/inkling/inkling-server start
+ExecStop=%h/dotfiles/llama/inkling/inkling-server stop
 # The first start builds the image and downloads the weights. Later starts take ~30 s.
 TimeoutStartSec=45min

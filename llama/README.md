@@ -39,13 +39,13 @@ predictable. Prose gains about 2x.
 
 | File | Installed to | Purpose |
 |------|--------------|---------|
-| `inkling.socket` | `~/.config/systemd/user/` (link) | Listens on `127.0.0.1:1234` and starts the proxy on the first connection. |
-| `inkling-proxy.service` | same | `systemd-socket-proxyd` forwards to the container on `127.0.0.1:8888`. It exits after 15 minutes without a connection. |
-| `inkling.service` | same | Starts and stops the container through `inkling-server`. `StopWhenUnneeded` stops it when the proxy exits. |
-| `inkling-server` | not installed | Clones the recipe at a pinned commit into `~/src`, sets the serving options and runs the recipe's `start.sh` or `stop.sh`. |
-| `inkling.env` | not installed | The settings: the context window and the adapter flag. |
+| `inkling/inkling.socket` | `~/.config/systemd/user/` (link) | Listens on `127.0.0.1:1234` and starts the proxy on the first connection. |
+| `inkling/inkling-proxy.service` | same | `systemd-socket-proxyd` forwards to the container on `127.0.0.1:8888`. It exits after 15 minutes without a connection. |
+| `inkling/inkling.service` | same | Starts and stops the container through `inkling-server`. `StopWhenUnneeded` stops it when the proxy exits. |
+| `inkling/inkling-server` | not installed | Clones the recipe at a pinned commit into `~/src`, sets the serving options and runs the recipe's `start.sh` or `stop.sh`. |
+| `inkling/inkling.env` | not installed | The settings: the context window and the adapter flag. |
 
-`install.sh` links the units and enables the socket. It needs no root. `bootstrap-omarchy.sh` calls it.
+`install.sh` links the units from `inkling/` and enables the socket. It needs no root. `bootstrap-omarchy.sh` calls it.
 
 ## How a request flows
 
@@ -58,7 +58,7 @@ predictable. Prose gains about 2x.
 The socket starts at boot, before login, because lingering is on for this user (`loginctl enable-linger`). The
 first request after a reboot loads the model.
 
-## Settings (`inkling.env`)
+## Settings (`inkling/inkling.env`)
 
 | Setting | Default | Meaning |
 |---------|---------|---------|
@@ -107,7 +107,7 @@ model did not see), base Inkling at medium effort did as well or better, and was
 TensorFold has no LoRA support, so the adapter is merged into a copy of the checkpoint:
 `~/models/hf/Inkling-2-Mini-pi-merged`. Its shard has the SHA-256 `f93e4760…` that `inkling-server` checks. To use it:
 
-1. Set `INKLING_ADAPTER=1` in `inkling.env`.
+1. Set `INKLING_ADAPTER=1` in `inkling/inkling.env`.
 2. Run `systemctl --user stop inkling`.
 3. In Pi, select reasoning effort `high`.
 
