@@ -32,13 +32,14 @@ shortcuts. Its Control-Delete emits Option-Delete to remove a word while
 editing: Command-Delete can delete a selected issue in Linear. Linear keeps
 its native Control-Tab and Control-R shortcuts.
 
-Obsidian (`md.obsidian`) has these Control shortcuts:
+Obsidian (`md.obsidian`) has these shortcuts:
 
 | Shortcut | Action |
 | --- | --- |
 | Control-T / Control-W | Open / close a tab |
 | Control-Shift-T | Reopen a closed tab |
 | Control-Tab / Control-Shift-Tab | Move to the next / previous tab with Obsidian's native shortcuts |
+| Option-Up / Option-Down | Move to the previous / next open tab |
 | Control-F / Control-G | Find text in the current note / search the vault |
 | Control-L | Open Quick switcher |
 | Control-K | Open the command palette |

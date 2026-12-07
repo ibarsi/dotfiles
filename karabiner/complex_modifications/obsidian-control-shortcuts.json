@@ -1,5 +1,5 @@
 {
-  "title": "Obsidian Control shortcuts",
+  "title": "Obsidian keyboard shortcuts",
   "rules": [
     {
       "description": "Obsidian: Ctrl shortcuts emulate Command and Option",
@@ -20,6 +20,18 @@
           "type": "basic",
           "from": { "key_code": "w", "modifiers": { "mandatory": ["control"] } },
           "to": [{ "key_code": "w", "modifiers": ["command"] }],
+          "conditions": [{ "type": "frontmost_application_if", "bundle_identifiers": ["^md\\.obsidian$"] }]
+        },
+        {
+          "type": "basic",
+          "from": { "key_code": "up_arrow", "modifiers": { "mandatory": ["option"] } },
+          "to": [{ "key_code": "tab", "modifiers": ["control", "shift"] }],
+          "conditions": [{ "type": "frontmost_application_if", "bundle_identifiers": ["^md\\.obsidian$"] }]
+        },
+        {
+          "type": "basic",
+          "from": { "key_code": "down_arrow", "modifiers": { "mandatory": ["option"] } },
+          "to": [{ "key_code": "tab", "modifiers": ["control"] }],
           "conditions": [{ "type": "frontmost_application_if", "bundle_identifiers": ["^md\\.obsidian$"] }]
         },
         {
