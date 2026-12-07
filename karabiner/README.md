@@ -6,7 +6,7 @@ macOS-only keyboard remapping, installed from the Brewfile and configured by thi
 
 On macOS, [bootstrap](../macos/README.md#bootstrap) runs `bash karabiner/install.sh`. To refresh only this topic, run that command from the repository root. Omarchy manages this application natively; its bootstrap does not run this installer.
 
-The installer links the five [complex modification assets](complex_modifications) and updates only the selected profile in `~/.config/karabiner/karabiner.json`.
+The installer links the six [complex modification assets](complex_modifications) and updates only the selected profile in `~/.config/karabiner/karabiner.json`.
 
 ## Keyboard Tuning
 
@@ -15,8 +15,8 @@ the press-and-hold accent-character popup, and maps Caps Lock to left Control
 through Karabiner-Elements.
 
 Karabiner-Elements is installed through the Brewfile. The `karabiner/` topic
-links app-scoped Brave, Zen, Slack, Discord, and Linear rules and enables them
-in the selected Karabiner profile. In all five apps, Control-Left/Right moves
+links rules for Brave, Zen, Slack, Discord, Linear, and Obsidian. It enables the
+rules in the selected Karabiner profile. In all six apps, Control-Left/Right moves
 by word, Control-Shift-Left/Right selects by word, and Control-X/C/V cuts,
 copies, and pastes. These mappings emit the corresponding Option or Command
 shortcuts; Control keeps its normal behavior in other apps.
@@ -31,6 +31,21 @@ Linear (`com.linear`) maps Control-T/W/F/K to its tab, find, and command-menu
 shortcuts. Its Control-Delete emits Option-Delete to remove a word while
 editing: Command-Delete can delete a selected issue in Linear. Linear keeps
 its native Control-Tab and Control-R shortcuts.
+
+Obsidian (`md.obsidian`) has these Control shortcuts:
+
+| Shortcut | Action |
+| --- | --- |
+| Control-T / Control-W | Open / close a tab |
+| Control-Shift-T | Reopen a closed tab |
+| Control-Tab / Control-Shift-Tab | Move to the next / previous tab with Obsidian's native shortcuts |
+| Control-F / Control-G | Find text in the current note / search the vault |
+| Control-L | Open Quick switcher |
+| Control-K | Open the command palette |
+| Control-Delete | Delete to the start of the line |
+
+In Obsidian, use the command palette if you need to reload the app. This
+command can discard unsaved edits, so the rule leaves Control-R unmapped.
 
 Karabiner must have its Input Monitoring permission approved once in
 **System Settings → Privacy & Security → Input Monitoring**. Re-run
