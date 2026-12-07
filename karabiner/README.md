@@ -41,8 +41,8 @@ Obsidian (`md.obsidian`) has these shortcuts:
 | Control-Tab / Control-Shift-Tab | Move to the next / previous tab with Obsidian's native shortcuts |
 | Option-Up / Option-Down | Open the previous / next note in File Explorer order |
 | Control-F / Control-G | Find text in the current note / search the vault |
-| Control-L | Open Quick switcher |
-| Control-K | Open the command palette |
+| Control-K or Control-L | Open Quick Switcher |
+| Control-P | Open the command palette |
 | Control-Delete | Delete to the start of the line |
 
 Option-Up and Option-Down follow the File Explorer sort order across folders.
