@@ -26,6 +26,7 @@ ln -sfn "$SLACK_RULE_PATH" "$ASSETS_DIR/slack-control-shortcuts.json"
 ln -sfn "$DISCORD_RULE_PATH" "$ASSETS_DIR/discord-control-shortcuts.json"
 ln -sfn "$LINEAR_RULE_PATH" "$ASSETS_DIR/linear-control-shortcuts.json"
 ln -sfn "$OBSIDIAN_RULE_PATH" "$ASSETS_DIR/obsidian-control-shortcuts.json"
+ln -sfn "$DOTFILES_ROOT/karabiner/obsidian-navigate-notes.sh" "$HOME/.config/karabiner/assets/obsidian-navigate-notes.sh"
 
 if [ ! -f "$CONFIG_PATH" ]; then
 	echo "Linked the Karabiner rules. Run this installer again after Karabiner creates a profile."

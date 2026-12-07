@@ -60,6 +60,7 @@ if [ "$(uname -s)" = "Darwin" ]; then
 	check_link "$HOME/.config/karabiner/assets/complex_modifications/discord-control-shortcuts.json"
 	check_link "$HOME/.config/karabiner/assets/complex_modifications/linear-control-shortcuts.json"
 	check_link "$HOME/.config/karabiner/assets/complex_modifications/obsidian-control-shortcuts.json"
+	check_link "$HOME/.config/karabiner/assets/obsidian-navigate-notes.sh"
 	check_link "$HOME/Library/Preferences/gitmoji-nodejs/config.json"
 else
 	check_link "${XDG_CONFIG_HOME:-$HOME/.config}/gitmoji-nodejs/config.json"

@@ -39,11 +39,17 @@ Obsidian (`md.obsidian`) has these shortcuts:
 | Control-T / Control-W | Open / close a tab |
 | Control-Shift-T | Reopen a closed tab |
 | Control-Tab / Control-Shift-Tab | Move to the next / previous tab with Obsidian's native shortcuts |
-| Option-Up / Option-Down | Move to the previous / next open tab |
+| Option-Up / Option-Down | Open the previous / next note in File Explorer order |
 | Control-F / Control-G | Find text in the current note / search the vault |
 | Control-L | Open Quick switcher |
 | Control-K | Open the command palette |
 | Control-Delete | Delete to the start of the line |
+
+Option-Up and Option-Down follow the File Explorer sort order across folders.
+They skip folders without notes and expand the folder that contains the
+destination note. Enable **Command line interface** and **Allow executing
+arbitrary code via eval** under **Settings > General** to use these two shortcuts.
+See [Obsidian CLI](https://obsidian.md/help/cli).
 
 In Obsidian, use the command palette if you need to reload the app. This
 command can discard unsaved edits, so the rule leaves Control-R unmapped.
