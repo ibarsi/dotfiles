@@ -166,6 +166,13 @@ function upall() {
 
         echo "== Brewfile install/upgrade =="
         brew bundle install --file "$repo_root/Brewfile" || return
+
+        # bat rejects a theme/syntax cache built by an older version.
+        if command -v bat >/dev/null 2>&1; then
+            echo "== bat cache =="
+            bat cache --build ||
+                echo "upall: bat cache --build failed; continuing" >&2
+        fi
     else
         echo "== Homebrew =="
         echo "Skipping: managed by the platform package manager on ${DOTFILES_OS:-this OS}."
