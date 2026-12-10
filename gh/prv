@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Fast PR summary: one GraphQL call, coloured header, glow-rendered body. Usage: prv [number]
+# ponytail: number or current branch only; no URL/branch-arg support.
+set -euo pipefail
+
+nwo=$(git remote get-url origin | sed -E 's#(\.git)?$##; s#.*[:/]([^/]+/[^/]+)$#\1#')
+o=${nwo%/*}; r=${nwo#*/}
+
+fields='number title url state isDraft body reviewDecision mergeable author{login}
+ reviewRequests(first:20){nodes{requestedReviewer{__typename ... on User{login} ... on Team{name}}}}
+ latestReviews(first:20){nodes{state author{login}}}
+ commits(last:1){nodes{commit{statusCheckRollup{state}}}}'
+
+if [[ ${1:-} =~ ^[0-9]+$ ]]; then
+  q="query(\$o:String!,\$r:String!,\$n:Int!){repository(owner:\$o,name:\$r){pr:pullRequest(number:\$n){$fields}}}"
+  sel='.data.repository.pr'
+  args=(-F "n=$1")
+else
+  q="query(\$o:String!,\$r:String!,\$b:String!){repository(owner:\$o,name:\$r){pullRequests(headRefName:\$b,first:1,orderBy:{field:CREATED_AT,direction:DESC}){nodes{$fields}}}}"
+  sel='.data.repository.pullRequests.nodes[0]'
+  args=(-f "b=$(git branch --show-current)")
+fi
+
+pr=$(gh api graphql -f query="$q" -f o="$o" -f r="$r" "${args[@]}" | jq "$sel")
+[[ $pr == null ]] && { echo "no pull request found" >&2; exit 1; }
+
+checks=$(jq -r '.commits.nodes[0].commit.statusCheckRollup.state // "NONE"' <<<"$pr")
+number=$(jq -r .number <<<"$pr")
+
+# Names of failing checks only when the rollup is red (second call, rare path).
+failing=""
+if [[ $checks == FAILURE || $checks == ERROR ]]; then
+  failing=$(gh pr checks "$number" --json name,bucket -q '.[]|select(.bucket=="fail")|"    x "+.name' 2>/dev/null || true)
+fi
+
+{
+  # ANSI colours (terminal theme maps them): green ok, red bad, yellow waiting, magenta merged.
+  jq -r --arg checks "$checks" '
+    def c($n; $t): "\u001b[\($n)m\($t)\u001b[0m";
+    def names: map(.requestedReviewer | .login // .name) | join(", ");
+    {OPEN:"32",MERGED:"35",CLOSED:"31"} as $sc
+    | {SUCCESS:"32",FAILURE:"31",ERROR:"31",PENDING:"33",EXPECTED:"33"} as $cc
+    | {APPROVED:"32",CHANGES_REQUESTED:"31",REVIEW_REQUIRED:"33"} as $rc
+    | {APPROVED:"32",CHANGES_REQUESTED:"31",COMMENTED:"2",DISMISSED:"35"} as $vc
+    | c("1"; "\(.title) #\(.number)"),
+      c("2"; .url),
+      "",
+      "\(c("2"; "author   "))\(.author.login)",
+      "\(c("2"; "state    "))\(c($sc[.state] // "0"; .state))\(if .isDraft then c("2"; " (draft)") else "" end)  \(if .mergeable == "CONFLICTING" then c("31"; "conflicts") else "" end)",
+      "\(c("2"; "checks   "))\(c($cc[$checks] // "2"; $checks))",
+      "\(c("2"; "review   "))\(c($rc[.reviewDecision // ""] // "2"; .reviewDecision // "none"))",
+      "\(c("2"; "requested"))\(.reviewRequests.nodes | if length == 0 then " -" else " " + names end)",
+      "\(c("2"; "reviews  "))\(.latestReviews.nodes | if length == 0 then " -" else " " + (map("\(.author.login) \(c($vc[.state] // "0"; .state))") | join(", ")) end)",
+      ""' <<<"$pr"
+  [[ -n $failing ]] && printf '\033[31m%s\033[0m\n\n' "$failing"
+  body=$(jq -r .body <<<"$pr" | perl -0pe 's/<!--.*?-->//gs; s/\n{3,}/\n\n/g')
+  if command -v glow >/dev/null; then
+    # -s explicit so the theme survives piping; width from the tty since stdout is a pipe.
+    printf '%s\n' "$body" | glow -s "${GLAMOUR_STYLE:-auto}" -w "$({ tput cols </dev/tty; } 2>/dev/null || echo 80)" -
+  else
+    printf '%s\n' "$body"
+  fi
+} | less -FRX
