@@ -1,6 +1,6 @@
 window.DOTFILES_DOCS_DATA = {
-  "git_revision": "cc8fb72a9eede9e3d8ca7509a3dc986cab906366",
-  "source_hash": "82d756cf96f5",
+  "git_revision": "a9231f26cecfacc3a3d40aa79a1dd857865c654d",
+  "source_hash": "8ae9671b27ab",
   "stats": {
     "aliases": 75,
     "functions": 47,

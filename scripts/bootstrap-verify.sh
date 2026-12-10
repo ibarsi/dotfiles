@@ -28,6 +28,7 @@ check_link "$HOME/.config/herdr-app/settings.json"
 check_link "$HOME/.config/herdr-app/programs.json"
 check_link "$HOME/.config/herdr-app/my-icons/codex.png"
 check_link "$HOME/.local/bin/herdr-browse"
+check_link "$HOME/.local/bin/prv"
 while IFS= read -r mod; do
 	check_link "$HOME/.config/herdr-app/mods/$mod"
 done < <(jq -r '.[].name' "$DOTFILES_ROOT/herdr-app/mods.json")
@@ -66,7 +67,7 @@ fi
 
 # Read once: under pipefail, grep -q exiting early SIGPIPEs gh and fails the check.
 gh_aliases=$(gh alias list 2>/dev/null || true)
-for alias in bd ci mq prv url; do
+for alias in bd ci mq url; do
 	if grep -q "^$alias: " <<<"$gh_aliases"; then
 		echo "✅ gh alias $alias"
 	else

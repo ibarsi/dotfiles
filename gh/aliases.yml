@@ -94,7 +94,6 @@ reviews: |
         | (if $n == 0 then "\u001b[32mup to date" else "\u001b[33m\($n) commit\(if $n > 1 then "s" else "" end) since" end) as $s
         | "\u001b[2m\(.id)\u001b[0m\t\($t | fromdate | strflocaltime("%Y-%m-%d %H:%M %Z"))\t\u001b[1m\(.user.login)\u001b[0m\t\u001b[\($c[(.state // "")] // "0")m\(.state)\u001b[0m\t\($s)\u001b[0m"'
 url: pr view --json url --jq .url
-prv: '!GH_FORCE_TTY=1 gh pr view "$@" | less -R'
 bd: |
     !stage= want=
     for a; do shift

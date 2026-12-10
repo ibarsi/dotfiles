@@ -10,4 +10,6 @@ if ! command -v gh >/dev/null 2>&1; then
 	exit 0
 fi
 gh alias import --clobber "$DOTFILES_ROOT/gh/aliases.yml"
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$DOTFILES_ROOT/gh/prv" "$HOME/.local/bin/prv"
 bash "$DOTFILES_ROOT/gh/install-extensions.sh"
