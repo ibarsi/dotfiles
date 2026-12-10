@@ -66,7 +66,7 @@ fi`;
 
 // The conflict icon and the red CI magnifier split one of these into the space's shown
 // tab without switching to it (launchAgent skips a second click while it runs).
-const REBASE_ARGV = ["claude", "--dangerously-skip-permissions", "--model", "haiku", "/rebase"];
+const REBASE_ARGV = ["agy", "--dangerously-skip-permissions", "--model", "gemini-4-hydrogen", "--effort", "medium", "-i", "/rebase"];
 const TRIAGE_ARGV = ["claude", "--dangerously-skip-permissions", "--model", "sonnet", "/ci-triage"];
 
 // GitHub's own Deployment status is a one-time record from whatever workflow run last
