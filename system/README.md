@@ -32,6 +32,8 @@ Keep credentials and project-specific paths in the gitignored `system/.extra` or
 
 ## SSH compatibility
 
+On macOS, use the OpenSSH client that comes with macOS.
+
 Keep SSH host definitions in your machine-local `~/.ssh/config`; bootstrap does not create or symlink that file.
 
 Use `sshx` for remote hosts that mishandle Ghostty's `xterm-ghostty` terminal type. The shared shell alias runs SSH with `TERM=xterm-256color`:

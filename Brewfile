@@ -1,6 +1,7 @@
 # Brewfile - Modernized Setup for ibarsi
 
 # CLI Tools (Core)
+brew "bash"              # Modern Bash for herdr-update
 brew "coreutils"
 brew "moreutils"
 brew "findutils"
@@ -8,24 +9,21 @@ brew "gnu-sed"
 brew "wget"
 brew "vim"
 brew "grep"
-brew "openssh"
-brew "ack"
 brew "tree"
 brew "gnupg"
 brew "git-lfs"
 brew "git-delta"
 brew "gh"
 brew "tmux"
-brew "commitizen"
 brew "pre-commit"       # Deterministic pre-commit checks
 brew "gitleaks"         # Secret scanning for commits/PRs
-brew "cloudflared"
 brew "jq"
 brew "oath-toolkit"
 
 # Modern CLI Enhancements
 brew "fzf"              # Interactive fuzzy selector (pick from lists)
 brew "fd"               # Fast file discovery (complements fzf; not a replacement)
+brew "ripgrep"          # Search for text in files
 brew "zoxide"           # Better 'cd'
 brew "bat"              # Better 'cat'
 brew "eza"              # Better 'ls'
@@ -37,9 +35,8 @@ brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 brew "k9s"              # Kubernetes cluster TUI
 brew "doggo"            # Modern DNS client (dig replacement for daily use)
-brew "mtr"              # Traceroute + ping in one view
-brew "iperf3"           # Throughput testing
 brew "teamookla/speedtest/speedtest" # Ookla network speed testing
+brew "syncthing"        # File synchronization
 
 # Casks (Apps)
 cask "ghostty"           # GPU-accelerated terminal (replaces iTerm2)
@@ -50,18 +47,19 @@ cask "1password-cli"
 cask "1password"
 cask "discord"
 cask "docker-desktop"
+cask "tailscale-app"
 cask "grandperspective"
 cask "lulu"
 cask "nordvpn"
 cask "obsidian"
 cask "raindropio"
-cask "tradingview"
 cask "brave-browser"
 cask "google-chrome"
+cask "zen"
 cask "zed"
+cask "linear"
 cask "slack"
 cask "spotify"
-cask "bruno"
 cask "rectangle"        # Window manager
 cask "signal"
 cask "wireshark-app"    # GUI packet analysis

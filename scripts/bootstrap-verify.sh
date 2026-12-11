@@ -28,7 +28,6 @@ check_link "$HOME/.config/herdr-app/settings.json"
 check_link "$HOME/.config/herdr-app/programs.json"
 check_link "$HOME/.config/herdr-app/my-icons/codex.png"
 check_link "$HOME/.local/bin/herdr-browse"
-check_link "$HOME/.local/bin/prv"
 while IFS= read -r mod; do
 	check_link "$HOME/.config/herdr-app/mods/$mod"
 done < <(jq -r '.[].name' "$DOTFILES_ROOT/herdr-app/mods.json")
