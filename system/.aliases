@@ -73,6 +73,11 @@ alias agyyolo="agy --dangerously-skip-permissions"
 # child does not stop at the trust prompt. PI_SUBAGENT_INHERIT=1 keeps sub-agents on the session's model.
 alias piyolo="PI_SUBAGENT_INHERIT=1 mise run pi -- --approve"
 
+# Freehand CLI (no sandbox or approval prompts, so fhyolo runs freehand directly and fhro runs headless -p without enforcing read-only)
+alias fh="freehand"
+alias fhro="freehand -p"
+alias fhyolo="freehand"
+
 # fzf content search
 alias fzs='rg --line-number --no-heading --color=always "" | fzf --ansi --delimiter ":" --preview "bat --color=always --highlight-line {2} {1}" --preview-window "+{2}-5" --bind "enter:become($(command -v nvim || echo vim) +{2} {1})"'
 
