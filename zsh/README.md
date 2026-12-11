@@ -18,21 +18,11 @@ Homebrew supplies autosuggestions, syntax highlighting and FZF completion/keybin
 
 ## Updates
 
-`aiup` upgrades Claude Code, Codex and Grok Build through Homebrew, upgrades CodeBurn through mise, then runs `herdr-update` (herdr-core here and on Omen, plus a [Herdr app compatibility report](../herdr-app/README.md#updating)). Shared `upall` and `dsync` are documented under [system](../system/README.md#maintenance).
+`aiup` upgrades Claude Code, Codex and Grok Build through Homebrew, upgrades CodeBurn through mise, then runs `herdr-update` (herdr-core here and on Omen, plus a [Herdr app compatibility report](../herdr-app/README.md#updating)). Shared `upall` is documented under [system](../system/README.md#maintenance).
 
 ## Dell monitor color reset
 
 Run `ddpm-reset` after the Dell S3225QC reconnects to your Mac. The command uses Dell Display and Peripheral Manager (DDPM) to select Standard, then DCI-P3. It requires DDPM and `jq`.
-
-## Omen remote sessions
-
-
-- `omux` → attach/create an Omen tmux session named from the current Mac repo and branch
-- `omux <session>` → attach/create a custom named Omen tmux session
-- `omux ls` → list Omen tmux sessions
-- `omux kill <session>` → confirm, then kill one Omen tmux session
-
-`omux` connects as `ibarsi@omen`. When creating a new session from a Mac worktree under `~/worktrees/`, it starts in the matching Omen worktree if that directory exists; otherwise it starts in Omen's login directory. Reattached sessions retain their existing working directory. It is intentionally defined only in `zsh/aliases.zsh`, so it does not change the shared shell layer or Omarchy bootstrap.
 
 ## Verification
 

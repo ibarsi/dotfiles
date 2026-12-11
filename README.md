@@ -91,13 +91,9 @@ Use `mise run ...` directly for project workflows:
 - `mise run precommit-install` / `mise run precommit-run`
 - `mise run secrets-scan` → run explicit repo secret scan
 - `upall` → upgrade Homebrew packages/casks when Homebrew is present and upgrade mise-managed tools
-- `dsync` → safe dotfiles update preview (fetch/status + next commands)
-- `groot` → jump to git repo root quickly
 - `wtnew <branch> [base]` → create a worktree under `~/worktrees/<repo>/<branch>` and enter it
-- `wtsesh` → attach/create a tmux session for the current repo+branch
 - `wtclean [-n]` → remove worktrees with no open PR and no live hc terminal in them (`-n` = dry run)
 - `hcc [YYYY-MM-DD]` → list herdr spaces closed that day (default today), inferred from leftover hc terminals
-- `pr` → open existing PR in browser or create one
 
 ## Structure
 

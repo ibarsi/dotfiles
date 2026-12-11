@@ -1,11 +1,11 @@
 window.DOTFILES_DOCS_DATA = {
-  "git_revision": "df91c87c63e17efa6b7fd6b4ea0df27756fd1c3e",
-  "source_hash": "6c7f1354c7b7",
+  "git_revision": "25d5c95f7202ac85cd9db2a987f8723ad0574a81",
+  "source_hash": "98eff045c223",
   "stats": {
-    "aliases": 75,
-    "functions": 47,
-    "git": 56,
-    "features": 26,
+    "aliases": 47,
+    "functions": 20,
+    "git": 29,
+    "features": 24,
     "tasks": 20,
     "bootstrap_links": 15,
     "brews": 37,
@@ -23,20 +23,6 @@ window.DOTFILES_DOCS_DATA = {
     {
       "name": "...",
       "command": "cd ../..",
-      "group": "Easier navigation",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "....",
-      "command": "cd ../../..",
-      "group": "Easier navigation",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": ".....",
-      "command": "cd ../../../..",
       "group": "Easier navigation",
       "source": "system/.aliases",
       "source_kind": "system alias"
@@ -203,34 +189,6 @@ window.DOTFILES_DOCS_DATA = {
       "source_kind": "system alias"
     },
     {
-      "name": "dsync",
-      "command": "dotfiles-sync",
-      "group": "Navigation",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "dtf",
-      "command": "cd \"$DOTFILES\"",
-      "group": "Navigation",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "egrep",
-      "command": "egrep --color=auto",
-      "group": "Shortcuts",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "fgrep",
-      "command": "fgrep --color=auto",
-      "group": "Shortcuts",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
       "name": "fzs",
       "command": "rg --line-number --no-heading --color=always \"\" | fzf --ansi --delimiter \":\" --preview \"bat --color=always --highlight-line {2} {1}\" --preview-window \"+{2}-5\" --bind \"enter:become($(command -v nvim || echo vim) +{2} {1})\"",
       "group": "fzf content search",
@@ -273,13 +231,6 @@ window.DOTFILES_DOCS_DATA = {
       "source_kind": "system alias"
     },
     {
-      "name": "kargopw",
-      "command": "kubectl -n sys-argocd get secret argocd-initial-admin-secret -o jsonpath=\"{.data.password}\" | base64 -d; echo",
-      "group": "ArgoCD",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
       "name": "kctx",
       "command": "kubectl config current-context",
       "group": "Kubernetes",
@@ -287,85 +238,8 @@ window.DOTFILES_DOCS_DATA = {
       "source_kind": "system alias"
     },
     {
-      "name": "kctxs",
-      "command": "kubectl config get-contexts",
-      "group": "Kubernetes",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "kd",
-      "command": "kubectl describe",
-      "group": "Kubernetes",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "ke",
-      "command": "kubectl events",
-      "group": "Kubernetes",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "kex",
-      "command": "kubectl exec -it",
-      "group": "Kubernetes",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "kgapp",
-      "command": "kubectl get applications",
-      "group": "ArgoCD",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "kgp",
-      "command": "kubectl get pods",
-      "group": "Kubernetes",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "kgpa",
-      "command": "kubectl get pods -A",
-      "group": "Kubernetes",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "klf",
-      "command": "kubectl logs -f --tail=1000",
-      "group": "Kubernetes",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "klp",
-      "command": "kubectl logs --previous",
-      "group": "Kubernetes",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
       "name": "kns",
       "command": "kubectl config set-context --current --namespace",
-      "group": "Kubernetes",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "krr",
-      "command": "kubectl rollout restart",
-      "group": "Kubernetes",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "krs",
-      "command": "kubectl rollout status",
       "group": "Kubernetes",
       "source": "system/.aliases",
       "source_kind": "system alias"
@@ -441,58 +315,9 @@ window.DOTFILES_DOCS_DATA = {
       "source_kind": "system alias"
     },
     {
-      "name": "ms",
-      "command": "mise",
-      "group": "Mise",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "msd",
-      "command": "mise doctor",
-      "group": "Mise",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "msi",
-      "command": "mise install",
-      "group": "Mise",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "msr",
-      "command": "mise run",
-      "group": "Mise",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "msu",
-      "command": "mise upgrade",
-      "group": "Mise",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "path",
-      "command": "echo -e ${PATH//:/\\\\n}",
-      "group": "tmux",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
       "name": "piyolo",
       "command": "PI_SUBAGENT_INHERIT=1 mise run pi -- --approve",
       "group": "Agy CLI",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "publicip",
-      "command": "curl -s https://ifconfig.me/ip",
-      "group": "IP addresses",
       "source": "system/.aliases",
       "source_kind": "system alias"
     },
@@ -516,50 +341,15 @@ window.DOTFILES_DOCS_DATA = {
       "group": "Shortcuts",
       "source": "system/.aliases",
       "source_kind": "system alias"
-    },
-    {
-      "name": "ta",
-      "command": "tmux attach -t",
-      "group": "tmux",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "tl",
-      "command": "tmux ls",
-      "group": "tmux",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "tn",
-      "command": "tmux new -s",
-      "group": "tmux",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
     }
   ],
   "functions": [
-    {
-      "name": "benchall",
-      "summary": "Run a bounded benchmark across network, disk, RAM, CPU, GPU, and thermals, then print a Markdown report (also saved under ~/.cache/benchall) that is easy to hand to an agent for analysis.",
-      "usage": "benchall [--no-net]",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
     {
       "name": "ddpm-reset",
       "summary": "Reapply DCI-P3 on the Dell S3225QC after a reconnect.",
       "usage": "",
       "source": "zsh/aliases.zsh",
       "source_kind": "zsh function"
-    },
-    {
-      "name": "dnstrace",
-      "summary": "Quick DNS trace (A + AAAA + CNAME + NS path)",
-      "usage": "dnstrace <domain>",
-      "source": "system/.functions",
-      "source_kind": "system function"
     },
     {
       "name": "dotdocs",
@@ -569,43 +359,8 @@ window.DOTFILES_DOCS_DATA = {
       "source_kind": "system function"
     },
     {
-      "name": "dotfiles-open",
-      "summary": "Open a URL or local path with the desktop opener available on this platform.",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "dotfiles-sync",
-      "summary": "Sync dotfiles safely (fetch + status + optional update)",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "fbr",
-      "summary": "Fuzzy-switch git branch",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "fcd",
-      "summary": "Fuzzy-find directory and cd into it",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
       "name": "ff",
       "summary": "Fuzzy-find file and open in Zed",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "fkill",
-      "summary": "Fuzzy pick process and kill it",
       "usage": "",
       "source": "system/.functions",
       "source_kind": "system function"
@@ -625,13 +380,6 @@ window.DOTFILES_DOCS_DATA = {
       "source_kind": "system function"
     },
     {
-      "name": "frg",
-      "summary": "Fuzzy-search ripgrep results and open selected file:line",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
       "name": "fs",
       "summary": "Determine size of a file or total size of a directory",
       "usage": "",
@@ -647,7 +395,7 @@ window.DOTFILES_DOCS_DATA = {
     },
     {
       "name": "fwtr",
-      "summary": "Fuzzy-pick a git worktree and remove it with git wtr",
+      "summary": "Fuzzy-pick a git worktree and remove it",
       "usage": "",
       "source": "system/.functions",
       "source_kind": "system function"
@@ -660,29 +408,8 @@ window.DOTFILES_DOCS_DATA = {
       "source_kind": "system function"
     },
     {
-      "name": "groot",
-      "summary": "Jump to the current git repository root",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
       "name": "hcc",
       "summary": "List the herdr spaces closed on a day (default today), oldest first. herdr keeps no close history, so this infers it from hc terminals whose space is gone from the herdr-app layout doc; a space closed with no terminals, or one whose finished terminals were removed, will not show. Usage: hcc [YYYY-MM-DD]",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "httptime",
-      "summary": "Quick HTTP timing breakdown",
-      "usage": "httptime <url>",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "ips",
-      "summary": "Print configured IPv4 and IPv6 addresses on macOS or Linux.",
       "usage": "",
       "source": "system/.functions",
       "source_kind": "system function"
@@ -691,13 +418,6 @@ window.DOTFILES_DOCS_DATA = {
       "name": "killport",
       "summary": "Kill process by port",
       "usage": "killport <port>",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "klogj",
-      "summary": "Stream Kubernetes logs through jq and page them with less when interactive. Press Ctrl-C inside less to pause following, / to search, and Shift-F to resume.",
-      "usage": "klogj <pod|resource/name> [kubectl logs flags...]",
       "source": "system/.functions",
       "source_kind": "system function"
     },
@@ -716,13 +436,6 @@ window.DOTFILES_DOCS_DATA = {
       "source_kind": "system function"
     },
     {
-      "name": "listeners",
-      "summary": "Check open TCP/UDP listeners in a compact view",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
       "name": "md",
       "summary": "Render Markdown with Glow. With no argument, open README.md when present; otherwise launch Glow's current-directory browser.",
       "usage": "",
@@ -730,92 +443,8 @@ window.DOTFILES_DOCS_DATA = {
       "source_kind": "system function"
     },
     {
-      "name": "mdf",
-      "summary": "Fuzzy-pick a Markdown file and render it with Glow.",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "mdrepo",
-      "summary": "Render a GitHub/GitLab repository README with Glow.",
-      "usage": "mdrepo <owner/repo|github.com/owner/repo|gitlab.com/owner/repo|url>",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
       "name": "mkd",
       "summary": "Create a new directory and enter it",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "nclisten",
-      "summary": "Netcat listener helper (TCP)",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "ncprobe",
-      "summary": "Netcat connectivity check helper",
-      "usage": "ncprobe <host> <port>",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "netpath",
-      "summary": "MTR wrapper with sane defaults",
-      "usage": "netpath <host>",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "netspeed",
-      "summary": "iperf3 client helper",
-      "usage": "netspeed <iperf3-server-host> [seconds]",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "omux",
-      "summary": "macOS-only Omen tmux sessions. This deliberately stays out of system/ so it is never sourced by the Bash-based Omarchy bootstrap.",
-      "usage": "omux ls",
-      "source": "zsh/aliases.zsh",
-      "source_kind": "zsh function"
-    },
-    {
-      "name": "pcap",
-      "summary": "tcpdump helper: capture to file with optional filter expression",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "pr",
-      "summary": "Open existing PR in browser, or create one if missing",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "reload-dotfiles",
-      "summary": "Reload shell only (no git/network side effects)",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "server",
-      "summary": "Serve the current directory over HTTP. Picks a free port unless one is given. Listens on every interface, so a tailnet peer allowed by the ACL can open it.",
-      "usage": "server [port]",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "sniffweb",
-      "summary": "Live HTTP-ish packet view (ports 80/443)",
       "usage": "",
       "source": "system/.functions",
       "source_kind": "system function"
@@ -831,13 +460,6 @@ window.DOTFILES_DOCS_DATA = {
       "name": "upall",
       "summary": "Upgrade Homebrew, mise tools, herdr-core and GitHub CLI extensions, then Apple updates on macOS.",
       "usage": "upall [--restart]",
-      "source": "system/.functions",
-      "source_kind": "system function"
-    },
-    {
-      "name": "whichport",
-      "summary": "Show process(es) listening on a given port",
-      "usage": "whichport <port>",
       "source": "system/.functions",
       "source_kind": "system function"
     },
@@ -861,30 +483,9 @@ window.DOTFILES_DOCS_DATA = {
       "usage": "",
       "source": "system/.functions",
       "source_kind": "system function"
-    },
-    {
-      "name": "wtsesh",
-      "summary": "Attach or create a tmux session named from the current repo and branch",
-      "usage": "",
-      "source": "system/.functions",
-      "source_kind": "system function"
     }
   ],
   "git": [
-    {
-      "name": "dotfiles-sync",
-      "command": "dotfiles-sync",
-      "summary": "Sync dotfiles safely (fetch + status + optional update)",
-      "kind": "function",
-      "source": "system/.functions"
-    },
-    {
-      "name": "fbr",
-      "command": "fbr",
-      "summary": "Fuzzy-switch git branch",
-      "kind": "function",
-      "source": "system/.functions"
-    },
     {
       "name": "fwt",
       "command": "fwt",
@@ -895,21 +496,7 @@ window.DOTFILES_DOCS_DATA = {
     {
       "name": "fwtr",
       "command": "fwtr",
-      "summary": "Fuzzy-pick a git worktree and remove it with git wtr",
-      "kind": "function",
-      "source": "system/.functions"
-    },
-    {
-      "name": "groot",
-      "command": "groot",
-      "summary": "Jump to the current git repository root",
-      "kind": "function",
-      "source": "system/.functions"
-    },
-    {
-      "name": "pr",
-      "command": "pr",
-      "summary": "Open existing PR in browser, or create one if missing",
+      "summary": "Fuzzy-pick a git worktree and remove it",
       "kind": "function",
       "source": "system/.functions"
     },
@@ -942,72 +529,37 @@ window.DOTFILES_DOCS_DATA = {
       "source": "system/.functions"
     },
     {
-      "name": "wtsesh",
-      "command": "wtsesh",
-      "summary": "Attach or create a tmux session named from the current repo and branch",
-      "kind": "function",
-      "source": "system/.functions"
-    },
-    {
-      "name": "amend",
-      "command": "commit --amend --reuse-message=HEAD",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
       "name": "b",
       "command": "!git rev-parse --abbrev-ref HEAD",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "bds",
       "command": "!\"f() { git diff --stat ${1:-main}...HEAD; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "bparent",
       "command": "!\"f() { git log ${1:-main}..HEAD --oneline | tail -1 | cut -d\\\" \\\" -f1 | xargs -I{} git log --oneline -1 {}^; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name Fetch origin Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Switch to a branch, creating it if necessary Show verbose output about tags or branches Rebase current branch onto origin's matching branch (or $1) Print the parent commit of the oldest commit on the current branch not found in the given base",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "branches",
       "command": "branch -a",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "breb",
-      "command": "!\"f() { git rebase -i `git merge-base $1 HEAD`; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "browse",
-      "command": "!gh repo view --web",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it. Find branches containing commit Find tags containing commit Find commits by source code Find commits by commit message Find commits by author Push current branch to origin and set upstream Delete current branch from origin Git worktree helpers Browse on GitHub",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name Fetch origin Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Switch to a branch, creating it if necessary Show verbose output about tags or branches",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "c",
       "command": "clone --recursive",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "ca",
-      "command": "!git add -A && git commit -av",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
@@ -1019,93 +571,51 @@ window.DOTFILES_DOCS_DATA = {
       "source": "git/aliases.gitconfig"
     },
     {
-      "name": "credit",
-      "command": "!\"f() { git commit --amend --author \\\"$1 <$2>\\\" -C HEAD; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
       "name": "d",
       "command": "!\"git diff-index --quiet HEAD -- || clear; git diff --patch-with-stat\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "di",
       "command": "!\"d() { git diff --patch-with-stat HEAD~$1; }; git diff-index --quiet HEAD -- || clear; d\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "ds",
-      "command": "!\"f() { git diff --stat \\\"$1\\\" \\\"${2:-HEAD}\\\"; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "fa",
       "command": "!\"f() { git log --pretty=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(auto)%d%C(reset)' --decorate --author=$1; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it. Find branches containing commit Find tags containing commit Find commits by source code Find commits by commit message Find commits by author",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "fb",
-      "command": "!\"f() { git branch -a --contains $1; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it. Find branches containing commit",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "fc",
-      "command": "!\"f() { git log --pretty=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(auto)%d%C(reset)' --decorate -S$1; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it. Find branches containing commit Find tags containing commit Find commits by source code",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name Fetch origin Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Switch to a branch, creating it if necessary Show verbose output about tags or branches Rebase current branch onto origin's matching branch (or $1) Print the parent commit of the oldest commit on the current branch not found in the given base Find commits by commit message Find commits by author",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "fm",
       "command": "!\"f() { git log --pretty=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(auto)%d%C(reset)' --decorate --grep=$1; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it. Find branches containing commit Find tags containing commit Find commits by source code Find commits by commit message",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name Fetch origin Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Switch to a branch, creating it if necessary Show verbose output about tags or branches Rebase current branch onto origin's matching branch (or $1) Print the parent commit of the oldest commit on the current branch not found in the given base Find commits by commit message",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "fo",
       "command": "!git fetch origin",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "ft",
-      "command": "!\"f() { git describe --always --contains $1; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it. Find branches containing commit Find tags containing commit",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "fu",
-      "command": "!git fetch upstream",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name Fetch origin",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "go",
       "command": "!\"f() { git checkout -b \\\"$1\\\" 2> /dev/null || git checkout \\\"$1\\\"; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name Fetch origin Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Switch to a branch, creating it if necessary",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "incoming",
       "command": "!\"f() { b=\\\"${1:-HEAD}\\\"; u=$(git rev-parse --abbrev-ref \\\"${b}@{upstream}\\\" 2>/dev/null) || { echo \\\"no upstream for ${b}\\\" >&2; return 1; }; git fetch -q \\\"${u%%/*}\\\"; git log --no-merges --decorate --pretty=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(auto)%d%C(reset)' \\\"${b}..${b}@{upstream}\\\"; echo; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch).",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name Fetch origin Show commits incoming from a branch's upstream (default: current branch).",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
@@ -1117,20 +627,6 @@ window.DOTFILES_DOCS_DATA = {
       "source": "git/aliases.gitconfig"
     },
     {
-      "name": "lcp",
-      "command": "l --no-merges --cherry-pick --right-only",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "lh",
-      "command": "!\"f() { cd \\\"${GIT_PREFIX:-.}\\\" && git l \\\"$@\\\" -- .; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat)",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
       "name": "m",
       "command": "merge",
       "summary": "Shorthand for checkout Shorthand for merge",
@@ -1138,121 +634,51 @@ window.DOTFILES_DOCS_DATA = {
       "source": "git/aliases.gitconfig"
     },
     {
-      "name": "onto",
-      "command": "!\"f() { sha=$(git bparent \\\"$1\\\" | cut -d\\\" \\\" -f1) && [ -n \\\"$sha\\\" ] && git rebase --onto origin/${1:-main} \\\"$sha\\\"; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
       "name": "oreb",
       "command": "!\"f() { git rebase origin/${1:-$(git symbolic-ref --short HEAD)}; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "p",
-      "command": "!\"git pull; git submodule foreach git pull origin master\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name Fetch origin Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Switch to a branch, creating it if necessary Show verbose output about tags or branches Rebase current branch onto origin's matching branch (or $1)",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "pub",
       "command": "!git push -u origin $(git b)",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it. Find branches containing commit Find tags containing commit Find commits by source code Find commits by commit message Find commits by author Push current branch to origin and set upstream",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "reb",
-      "command": "!\"r() { git rebase -i HEAD~$1; }; r\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "remotes",
-      "command": "remote -v",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "retag",
-      "command": "!\"r() { git tag -d $1 && git push origin :refs/tags/$1 && git tag $1; }; r\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it.",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name Fetch origin Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Switch to a branch, creating it if necessary Show verbose output about tags or branches Rebase current branch onto origin's matching branch (or $1) Print the parent commit of the oldest commit on the current branch not found in the given base Find commits by commit message Find commits by author Push current branch to origin and set upstream",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "rh",
       "command": "!git reset --hard origin/$(git symbolic-ref --short HEAD)",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name Fetch origin Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "s",
       "command": "status -s",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "tags",
       "command": "tag -l",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name Fetch origin Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Switch to a branch, creating it if necessary Show verbose output about tags or branches",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "unpub",
       "command": "!git push origin :$(git b)",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it. Find branches containing commit Find tags containing commit Find commits by source code Find commits by commit message Find commits by author Push current branch to origin and set upstream Delete current branch from origin",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "ureb",
-      "command": "!\"f() { git rebase upstream/${1:-$(git symbolic-ref --short HEAD)}; }; f\"",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "wt",
-      "command": "worktree",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it. Find branches containing commit Find tags containing commit Find commits by source code Find commits by commit message Find commits by author Push current branch to origin and set upstream Delete current branch from origin Git worktree helpers",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name Fetch origin Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Switch to a branch, creating it if necessary Show verbose output about tags or branches Rebase current branch onto origin's matching branch (or $1) Print the parent commit of the oldest commit on the current branch not found in the given base Find commits by commit message Find commits by author Push current branch to origin and set upstream Delete current branch from origin",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
     {
       "name": "wtl",
       "command": "worktree list",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it. Find branches containing commit Find tags containing commit Find commits by source code Find commits by commit message Find commits by author Push current branch to origin and set upstream Delete current branch from origin Git worktree helpers",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "wtp",
-      "command": "worktree prune",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it. Find branches containing commit Find tags containing commit Find commits by source code Find commits by commit message Find commits by author Push current branch to origin and set upstream Delete current branch from origin Git worktree helpers",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "wtr",
-      "command": "worktree remove",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it. Find branches containing commit Find tags containing commit Find commits by source code Find commits by commit message Find commits by author Push current branch to origin and set upstream Delete current branch from origin Git worktree helpers",
-      "kind": "git alias",
-      "source": "git/aliases.gitconfig"
-    },
-    {
-      "name": "wtx",
-      "command": "!git worktree list --porcelain",
-      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View abbreviated SHAs between two branches, excluding cherry picks View the `l` history of the current directory only; extra flags pass through (e.g. -p, --stat) View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats from $1 to HEAD, or to $2 if given Show the same stats for the whole current branch, measured from where it forked off $1 Pull in remote changes for the current repository and all its submodules Clone a repository including all submodules Print current branch name Fetch origin Fetch upstream Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Commit all changes Switch to a branch, creating it if necessary Show verbose output about tags, branches or remotes Amend the currently staged files to the latest commit Credit an author on the latest commit Interactive rebase with the given number of latest commits Fetch and rebase current branch with origin's master Fetch and rebase current branch with upstream's master Interactively rebase changes in current branch against another branch used as the base Print the parent commit of the oldest commit on the current branch not found in the given base Rebase the current branch onto origin/<base> using bparent as the boundary Remove the old tag with this name and tag the latest commit with it. Find branches containing commit Find tags containing commit Find commits by source code Find commits by commit message Find commits by author Push current branch to origin and set upstream Delete current branch from origin Git worktree helpers",
+      "summary": "Shorthand for checkout Shorthand for merge View abbreviated SHA, description, and history graph of the latest 20 commits View the current working tree status using the short format Show the diff between the latest commit and the current state Show the diff between the state `$number` revisions ago and the current state Show per-file and total added/removed line stats for the current branch from $1 Clone a repository including all submodules Print current branch name Fetch origin Show commits incoming from a branch's upstream (default: current branch). Hard reset the current branch to its origin branch Switch to a branch, creating it if necessary Show verbose output about tags or branches Rebase current branch onto origin's matching branch (or $1) Print the parent commit of the oldest commit on the current branch not found in the given base Find commits by commit message Find commits by author Push current branch to origin and set upstream Delete current branch from origin Git worktree helpers",
       "kind": "git alias",
       "source": "git/aliases.gitconfig"
     },
@@ -1349,20 +775,11 @@ window.DOTFILES_DOCS_DATA = {
       "source": "Brewfile"
     },
     {
-      "slug": "networking",
-      "title": "Lean networking toolkit",
-      "summary": "Modern DNS/HTTP/traffic-inspection helpers (doggo, mtr, iperf3, tcpdump, netcat) as thin wrappers with sensible defaults.",
-      "details": [
-        "dnstrace, httptime, listeners, nclisten/ncprobe, pcap, sniffweb, netpath, netspeed."
-      ],
-      "source": "system/.functions"
-    },
-    {
       "slug": "fzf",
       "title": "FZF workflows",
-      "summary": "Fast file/dir navigation, branch switching, ripgrep jump-to-file, and process-kill helpers.",
+      "summary": "File search, ripgrep jump-to-file, SSH port forwarding, and git worktree navigation helpers.",
       "details": [
-        "ff, fcd, fbr, frg, fkill, fwt, fwtr."
+        "ff, fzs, fpf, fwt, fwtr."
       ],
       "source": "system/.functions"
     },
@@ -1431,7 +848,7 @@ window.DOTFILES_DOCS_DATA = {
       "details": [
         "Mainly useful for older appliances and NAS shells with broken line-editing over SSH."
       ],
-      "source": "system/.functions"
+      "source": "system/.aliases"
     },
     {
       "slug": "ghostty",
@@ -1505,15 +922,6 @@ window.DOTFILES_DOCS_DATA = {
         "shellcheck, shfmt, gitleaks, plus merge-conflict and trailing-whitespace checks."
       ],
       "source": ".pre-commit-config.yaml"
-    },
-    {
-      "slug": "benchall",
-      "title": "Hardware benchmarking",
-      "summary": "benchall runs a bounded network/disk/RAM/CPU/GPU/thermal sweep and emits a Markdown report suited for handing to an agent.",
-      "details": [
-        "See system/docs/benchmarking.md for the full toolchain rationale."
-      ],
-      "source": "system/.functions"
     }
   ],
   "tasks": [

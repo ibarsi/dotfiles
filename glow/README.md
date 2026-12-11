@@ -12,9 +12,7 @@ On macOS, [bootstrap](../macos/README.md#bootstrap) runs `bash glow/install.sh`.
 
 **Markdown functions (`system/.functions`):**
 
-- `md [file|url|repo]` → render Markdown with Glow; with no argument it opens `README.md` when present, otherwise starts Glow's current-directory browser. A local file with ```` ```mermaid ```` blocks has each flowchart or sequence diagram drawn as ASCII by `mermaid-ascii` (also installed by mise) and opens in `less -S`: prose wraps to the terminal, wide diagrams scroll sideways with the arrow keys. Other diagram types keep their source
-- `mdf` → fuzzy-pick a local Markdown file and preview it with Glow before rendering
-- `mdrepo <owner/repo>` → render a GitHub/GitLab README; shorthand like `mdrepo charmbracelet/glow` expands to `github.com/charmbracelet/glow`
+- `md [file|url|repo]` -> render Markdown with Glow; with no argument it opens `README.md` when present, otherwise starts Glow's current-directory browser. A local file with ```` ```mermaid ```` blocks has each flowchart or sequence diagram drawn as ASCII by `mermaid-ascii` (also installed by mise) and opens in `less -S`: prose wraps to the terminal, wide diagrams scroll sideways with the arrow keys. Other diagram types keep their source
 
 This gives you a fast terminal path for local READMEs, generated docs, changelogs, and remote project docs without leaving the shell.
 
@@ -24,7 +22,7 @@ This gives you a fast terminal path for local READMEs, generated docs, changelog
 
 ## Verification
 
-Run `md glow/README.md` from the repository root; use `mdf` to browse the topic docs.
+Run `md glow/README.md` from the repository root.
 
 ## Related documentation
 

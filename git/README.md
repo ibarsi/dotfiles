@@ -22,39 +22,29 @@ The shell and git config now include a minimal worktree layer aimed at parallel 
 
 **Git aliases:**
 
-- `git rh` → hard reset the current branch to `origin/<current-branch>`
-- `git wt` → raw `git worktree`
-- `git wtl` → list worktrees
-- `git wtp` → prune stale worktree metadata
-- `git wtr <path>` → remove a worktree
-- `git wtx` → porcelain worktree listing for scripting
-- `git bparent [base-ref]` → print the parent commit of the oldest commit on the current branch not found in the given base
-- `git onto [base-ref]` → rebase the current branch onto `origin/<base>` using `git bparent` as the boundary
+- `git rh` -> hard reset the current branch to `origin/<current-branch>`
+- `git wtl` -> list worktrees
+- `git bparent [base-ref]` -> print the parent commit of the oldest commit on the current branch not found in the given base
 
 **Shell helpers:**
 
-- `wtpath [name]` → print the conventional path for the current repo under `~/worktrees/<repo>/<name>`
-- `wtnew <branch> [base]` → create a new worktree at that path, print the exact branch/base/path used, and `cd` into it
-- `fwt` → fuzzy-pick any worktree from the current repo and `cd` into it
-- `wtsesh` → attach/create a tmux session named from the current repo and branch
-- `fwtr` → fuzzy-search removable worktrees from the current repo and pass the selected path to `git wtr`
-- `wtclean [-n|--dry-run]` → remove every worktree of the current repo that is neither on a branch with one of your open PRs (`gh`) nor the folder (or a parent of the folder) of a live hc terminal (`hc ls`, every connected machine). `--dry-run` only lists what would go. It flags dirty worktrees (git refuses them; there is no `--force`) and gitignored `docs/` folders that would be lost, asks `[y/N]` before removing, and keeps the branches. Aborts without removing anything if `gh` or `hc` cannot be queried. Needs `git`, `gh`, `hc` and `jq`; works in zsh (macOS) and bash (Omarchy)
+- `wtpath [name]` -> print the conventional path for the current repo under `~/worktrees/<repo>/<name>`
+- `wtnew <branch> [base]` -> create a new worktree at that path, print the exact branch/base/path used, and `cd` into it
+- `fwt` -> fuzzy-pick any worktree from the current repo and `cd` into it
+- `fwtr` -> fuzzy-search removable worktrees from the current repo and remove the selected path
+- `wtclean [-n|--dry-run]` -> remove every worktree of the current repo that is neither on a branch with one of your open PRs (`gh`) nor the folder (or a parent of the folder) of a live hc terminal (`hc ls`, every connected machine). `--dry-run` only lists what would go. It flags dirty worktrees (git refuses them; there is no `--force`) and gitignored `docs/` folders that would be lost, asks `[y/N]` before removing, and keeps the branches. Aborts without removing anything if `gh` or `hc` cannot be queried. Needs `git`, `gh`, `hc` and `jq`; works in zsh (macOS) and bash (Omarchy)
 
 **Recommended flow:**
 
 - From any repo root, run `wtnew feature/my-task`
 - Use `fwt` any time you want to jump between existing worktrees for that repo
-- Start or attach your worktree tmux session with `wtsesh`
-- Run your agent inside that session so each branch/worktree has isolated terminal context
-- If `wtnew` fails, it now prints whether the problem is missing `git`, missing repo context, or a rejected `git worktree add`
-- When the repo contains `.mise.toml` or `mise.toml`, `wtnew` also runs `mise trust` inside the new worktree
+- If `wtnew` fails, it prints whether the problem is missing `git`, missing repo context, or a rejected `git worktree add`
 
 **Three-feature routing example:**
 
 - `wtnew feat/auth-refresh`
 - `wtnew feat/billing-export`
 - `wtnew feat/mobile-nav`
-- Run `wtsesh` inside each worktree and keep one Claude session per worktree
 - Treat each worktree as the local checkout for exactly one branch and PR
 
 **When feature work is done in a worktree:**
@@ -66,11 +56,10 @@ git status
 git add -A
 git commit -m "Implement feature"
 git push -u origin "$(git rev-parse --abbrev-ref HEAD)"
-pr
+gh pr create --web
 ```
 
 - The branch already exists at that point; the worktree is just the local directory attached to it
-- `pr` opens the existing PR or creates one for the current branch
 
 **After the PR is merged:**
 
@@ -79,13 +68,13 @@ pr
 
 ```bash
 git wtl
-git wtr ~/worktrees/<repo>/feat/auth-refresh
+git worktree remove ~/worktrees/<repo>/feat/auth-refresh
 git branch -d feat/auth-refresh
-git wtr ~/worktrees/<repo>/feat/billing-export
+git worktree remove ~/worktrees/<repo>/feat/billing-export
 git branch -d feat/billing-export
-git wtr ~/worktrees/<repo>/feat/mobile-nav
+git worktree remove ~/worktrees/<repo>/feat/mobile-nav
 git branch -d feat/mobile-nav
-git wtp
+git worktree prune
 ```
 
 - If you also want to delete merged remote branches manually:

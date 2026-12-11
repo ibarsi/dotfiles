@@ -16,7 +16,7 @@ Use relative Markdown links to real files and headings. Commands assume the repo
 
 ## Docs Site
 
-The static app inventories aliases, functions, Git shortcuts, mise tasks, bootstrap links, feature summaries and platform support from repository sources. Handwritten topic READMEs are browsed through the [repository index](../README.md#structure) or `mdf`; the site remains the generated command reference.
+The static app inventories aliases, functions, Git shortcuts, mise tasks, bootstrap links, feature summaries and platform support from repository sources. Handwritten topic READMEs are browsed through the [repository index](../README.md#structure); the site remains the generated command reference.
 
 - Generator: [scripts/generate-docs.py](../scripts/generate-docs.py)
 - Generated outputs: `site-data.json`, `site-data.js`, root README platform matrix

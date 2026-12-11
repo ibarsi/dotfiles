@@ -38,7 +38,7 @@ On macOS, [bootstrap](../macos/README.md#bootstrap) runs `bash ghostty/install.s
 
 The left Option key is configured as Alt for shell shortcuts. Option-arrow keeps Ghostty's word navigation.
 
-Ghostty also enables SSH environment and terminfo integration. For appliances that still mishandle `xterm-ghostty`, use [`sshx`](../system/docs/networking.md#ssh-compatibility).
+Ghostty also enables SSH environment and terminfo integration. For appliances that still mishandle `xterm-ghostty`, use [`sshx`](../system/README.md#ssh-compatibility).
 
 ## Verification
 

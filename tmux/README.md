@@ -36,21 +36,13 @@ Both [macOS](../macos/README.md#bootstrap) and [Omarchy](../omarchy/README.md#bo
 
 **Recommended Claude layout:**
 
-- One tmux session per project (`tn <project>`)
+- One tmux session per project (`tmux new -s <project>`)
 - Window 1: editor/build/test loop
 - Window 2: `claude-impl` for implementation work
 - Window 3: `claude-review` for code review, debugging, or a second thread
 - Window 4: logs, watch mode, or git operations
 
 Prefer separate windows over many panes for independent Claude threads so quiet notifications and window switching stay clean. Use panes when two terminals belong to the same task in the same directory.
-
-**tmux aliases:**
-
-- `tl` → list sessions
-- `ta <name>` → attach session
-- `tn <name>` → create new named session
-
-For Omen attachment, see [`omux`](../zsh/README.md#omen-remote-sessions). For repo/branch session naming, see [Git worktrees](../git/README.md#git-worktree-workflow).
 
 ## Verification
 

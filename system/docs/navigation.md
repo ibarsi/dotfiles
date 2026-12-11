@@ -4,14 +4,11 @@
 
 **Included helpers:**
 
-- `ff` → fuzzy-find file and open in Zed (fallback: `$EDITOR`)
-- `fzs` → fuzzy-search file contents with `rg`+`fzf` and open the selected line in nvim (fallback: vim)
-- `fcd` → fuzzy-find directory and `cd` into it
-- `fbr` → fuzzy-switch git branches (supports remote tracking branches)
-- `frg [query]` → fuzzy-select from `rg` results and jump to file+line
-- `fkill` → fuzzy-select running process and kill it
-- `fwt` → fuzzy-pick a git worktree from the current repo and `cd` into it
-- `fwtr` → fuzzy-pick a sibling git worktree and remove it with `git wtr`
+- `ff` -> fuzzy-find file and open in Zed (fallback: `$EDITOR`)
+- `fzs` -> fuzzy-search file contents with `rg`+`fzf` and open the selected line in nvim (fallback: vim)
+- `fpf [-b] <ssh-host> [port...]` -> fuzzy-pick listening TCP ports on an SSH host and forward them locally
+- `fwt` -> fuzzy-pick a git worktree from the current repo and `cd` into it
+- `fwtr` -> fuzzy-pick a sibling git worktree and remove it with `git worktree remove --force`
 
 These are designed for daily terminal usage with your current tooling stack and should work across your repos out of the box.
 

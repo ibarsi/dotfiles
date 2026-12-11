@@ -30,10 +30,6 @@ Install required applications through the host package manager before running th
 
 Other app configs remain host-managed. Consult the generated [platform matrix](../README.md#platform-support) for exactly which installers run; a macOS-only installer does not mean its portable shell helpers are unavailable on Linux.
 
-## Hardware benchmarking
-
-See [benchall and its Arch toolchain](../system/docs/benchmarking.md) for usage, dependencies, timeout behavior and saved reports.
-
 ## Verification
 
 Start a fresh Bash shell and confirm the shared helpers load. Inspect tmux links and the user services described in their READMEs. Run `mise run bootstrap-verify` and `mise run ai-doctor` from the repository root; these checks may report intentionally host-managed tools or incomplete prerequisites.

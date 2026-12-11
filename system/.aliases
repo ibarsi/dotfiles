@@ -3,8 +3,6 @@
 # Easier navigation
 alias ..="cd .."
 alias ...="cd ../.."
-alias ....="cd ../../.."
-alias .....="cd ../../../.."
 
 # Shortcuts
 alias cdd="cd ~/Desktop"
@@ -39,24 +37,17 @@ export LS_COLORS='no=00:fi=00:di=01;34:ln=01;36:pi=40;33:so=01;35:do=01;35:bd=40
 # Always enable colored `grep` output
 # Note: `GREP_OPTIONS="--color=auto"` is deprecated, hence the alias usage.
 alias grep='grep --color=auto'
-alias fgrep='fgrep --color=auto'
-alias egrep='egrep --color=auto'
 
 # Enable aliases to be sudo’ed
 alias sudo='sudo '
 
 # IP addresses
-alias publicip="curl -s https://ifconfig.me/ip"
 if [ "${DOTFILES_OS:-}" != "linux" ]; then
     alias ip="curl -s https://ifconfig.me/ip"
 fi
 
 # Reload the shell (i.e. invoke as a login shell)
 alias reload='exec "${SHELL:-/bin/sh}" -l'
-
-# Navigation
-alias dtf='cd "$DOTFILES"'
-alias dsync="dotfiles-sync"
 
 # SSH compatibility
 alias sshx='TERM=xterm-256color ssh'
@@ -91,43 +82,14 @@ alias agyyolo="agy --dangerously-skip-permissions"
 # child does not stop at the trust prompt. PI_SUBAGENT_INHERIT=1 keeps sub-agents on the session's model.
 alias piyolo="PI_SUBAGENT_INHERIT=1 mise run pi -- --approve"
 
-# Mise
-alias ms="mise"
-alias msi="mise install"
-alias msu="mise upgrade"
-alias msr="mise run"
-alias msd="mise doctor"
-
 # fzf content search
 alias fzs='rg --line-number --no-heading --color=always "" | fzf --ansi --delimiter ":" --preview "bat --color=always --highlight-line {2} {1}" --preview-window "+{2}-5" --bind "enter:become($(command -v nvim || echo vim) +{2} {1})"'
-
-# tmux
-alias tl="tmux ls"
-alias ta="tmux attach -t"
-alias tn="tmux new -s"
-
-# Print each PATH entry on a separate line
-alias path='echo -e ${PATH//:/\\n}'
 
 # Gitmoji
 alias gm='gitmoji'
 
 # Kubernetes
 alias k='kubectl'
-alias kgp='kubectl get pods'
-alias kgpa='kubectl get pods -A'
-alias kd='kubectl describe'
-alias klf='kubectl logs -f --tail=1000'
-alias klp='kubectl logs --previous'
-alias kex='kubectl exec -it'
-alias ke='kubectl events'
-alias krs='kubectl rollout status'
-alias krr='kubectl rollout restart'
 alias kctx='kubectl config current-context'
-alias kctxs='kubectl config get-contexts'
 alias kuc='kubectl config use-context'
 alias kns='kubectl config set-context --current --namespace'
-
-# ArgoCD
-alias kgapp='kubectl get applications'
-alias kargopw='kubectl -n sys-argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo'

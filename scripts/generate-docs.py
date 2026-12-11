@@ -104,20 +104,12 @@ FEATURE_NOTES = {
             "Installed via Brewfile and wired into system/.aliases and system/.functions.",
         ],
     },
-    "networking": {
-        "title": "Lean networking toolkit",
-        "summary": "Modern DNS/HTTP/traffic-inspection helpers (doggo, mtr, iperf3, tcpdump, netcat) as thin wrappers with sensible defaults.",
-        "source": "system/.functions",
-        "details": [
-            "dnstrace, httptime, listeners, nclisten/ncprobe, pcap, sniffweb, netpath, netspeed.",
-        ],
-    },
     "fzf": {
         "title": "FZF workflows",
-        "summary": "Fast file/dir navigation, branch switching, ripgrep jump-to-file, and process-kill helpers.",
+        "summary": "File search, ripgrep jump-to-file, SSH port forwarding, and git worktree navigation helpers.",
         "source": "system/.functions",
         "details": [
-            "ff, fcd, fbr, frg, fkill, fwt, fwtr.",
+            "ff, fzs, fpf, fwt, fwtr.",
         ],
     },
     "tmux": {
@@ -175,7 +167,7 @@ FEATURE_NOTES = {
     "sshx": {
         "title": "SSH compatibility helper",
         "summary": "sshx forces TERM=xterm-256color for hosts that break on Ghostty's xterm-ghostty terminal type.",
-        "source": "system/.functions",
+        "source": "system/.aliases",
         "details": [
             "Mainly useful for older appliances and NAS shells with broken line-editing over SSH.",
         ],
@@ -243,14 +235,6 @@ FEATURE_NOTES = {
         "source": ".pre-commit-config.yaml",
         "details": [
             "shellcheck, shfmt, gitleaks, plus merge-conflict and trailing-whitespace checks.",
-        ],
-    },
-    "benchall": {
-        "title": "Hardware benchmarking",
-        "summary": "benchall runs a bounded network/disk/RAM/CPU/GPU/thermal sweep and emits a Markdown report suited for handing to an agent.",
-        "source": "system/.functions",
-        "details": [
-            "See system/docs/benchmarking.md for the full toolchain rationale.",
         ],
     },
 }
