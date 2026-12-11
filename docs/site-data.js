@@ -1,8 +1,8 @@
 window.DOTFILES_DOCS_DATA = {
-  "git_revision": "25d5c95f7202ac85cd9db2a987f8723ad0574a81",
-  "source_hash": "98eff045c223",
+  "git_revision": "bf18786f82b07f28a172e9a47503fd8d944a4142",
+  "source_hash": "143d44d385dd",
   "stats": {
-    "aliases": 47,
+    "aliases": 38,
     "functions": 20,
     "git": 29,
     "features": 24,
@@ -24,27 +24,6 @@ window.DOTFILES_DOCS_DATA = {
       "name": "...",
       "command": "cd ../..",
       "group": "Easier navigation",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "agye",
-      "command": "agy -p",
-      "group": "Agy CLI",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "agyr",
-      "command": "agy --continue",
-      "group": "Agy CLI",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "agyreview",
-      "command": "agy -i \"/review\"",
-      "group": "Agy CLI",
       "source": "system/.aliases",
       "source_kind": "system alias"
     },
@@ -84,29 +63,8 @@ window.DOTFILES_DOCS_DATA = {
       "source_kind": "system alias"
     },
     {
-      "name": "cce",
-      "command": "claude -p",
-      "group": "Claude Code CLI",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
       "name": "ccjudge",
       "command": "CLAUDE_CODE_PROMPT_CACHE_TTL=1h CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000 claude --dangerously-skip-permissions",
-      "group": "Claude Code CLI",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "ccr",
-      "command": "claude --continue",
-      "group": "Claude Code CLI",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "ccreview",
-      "command": "claude \"/review\"",
       "group": "Claude Code CLI",
       "source": "system/.aliases",
       "source_kind": "system alias"
@@ -149,27 +107,6 @@ window.DOTFILES_DOCS_DATA = {
     {
       "name": "cx",
       "command": "codex",
-      "group": "Codex CLI",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "cxe",
-      "command": "codex exec",
-      "group": "Codex CLI",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "cxr",
-      "command": "codex resume --last",
-      "group": "Codex CLI",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "cxreview",
-      "command": "codex \"/review\"",
       "group": "Codex CLI",
       "source": "system/.aliases",
       "source_kind": "system alias"
