@@ -1,8 +1,8 @@
 {
-  "git_revision": "6e29e13961376d9a5d6e382c3054617a19caf8ae",
-  "source_hash": "cc047ee7bb76",
+  "git_revision": "ff2e8ce46e5935cc6af6ad2a8525a8b43adac122",
+  "source_hash": "f7fd10511811",
   "stats": {
-    "aliases": 41,
+    "aliases": 40,
     "functions": 20,
     "git": 29,
     "features": 24,
@@ -135,13 +135,6 @@
     {
       "name": "fhro",
       "command": "freehand -p",
-      "group": "Agy CLI",
-      "source": "system/.aliases",
-      "source_kind": "system alias"
-    },
-    {
-      "name": "fhyolo",
-      "command": "freehand",
       "group": "Agy CLI",
       "source": "system/.aliases",
       "source_kind": "system alias"
