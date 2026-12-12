@@ -8,9 +8,11 @@
 ## Indicators and polling
 
 - PR data comes from one batched `gh api graphql` query every 60 seconds through `loginExec("gh", ...)` so Herdr's non-login PATH does not break `gh`.
+- The PR lookup checks the `origin` and `upstream` remotes. It matches the branch and its source repository, then prefers an open PR.
 - Listening TCP ports come from one `lsof` (macOS) or `ss` (Linux) scan per machine every 5 seconds. The scan matches process ancestry to live terminal shell PIDs so Docker-published ports do not appear.
 - Live ArgoCD health comes from one `kubectl get applications` call per machine (`_lib/argocd.js`). A paused GitHub deploy (`॥`) stays paused over live ArgoCD state; otherwise the worst live app status wins.
 - `indicators.js` publishes `shared("spaces.info")` as `{ [spaceId]: { repo, branch, pr, machine, cwd } }` only when the JSON changes.
+- If the space has an open PR, `repo` is the repository that owns the PR. The review and deploy panels use it with the PR number.
 
 ## Status icons and agent launches
 

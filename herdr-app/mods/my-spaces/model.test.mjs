@@ -94,6 +94,7 @@ test("liveDeploy keeps a paused GitHub deploy, otherwise takes the worst live ap
 
 test("summarize prefers an open PR and maps CI and deploy states", () => {
   const repo = {
+    nameWithOwner: "org/repo",
     pullRequests: {
       nodes: [
         { ...pr({ number: 1, url: "u1", state: "MERGED", isDraft: false, head: { nodes: [] } }) },
@@ -111,7 +112,8 @@ test("summarize prefers an open PR and maps CI and deploy states", () => {
     },
     deployments: { nodes: [{ latestStatus: { state: "SUCCESS" } }] },
   };
-  assert.deepEqual(summarize(repo), {
+  assert.deepEqual(summarize(repo, "org/repo"), {
+    repo: "org/repo",
     num: 2,
     url: "u2",
     ci: "passed",
@@ -120,14 +122,39 @@ test("summarize prefers an open PR and maps CI and deploy states", () => {
     comments: false,
     deploy: "▲",
   });
-  assert.equal(summarize({ pullRequests: { nodes: [] } }), null);
+  assert.equal(summarize({ pullRequests: { nodes: [] } }, "org/repo"), null);
 });
 
-test("parseKeyLines maps indexed git remote and branch lines back to places", () => {
-  const list = [["p1", "/a"], ["p2", "/b"]];
-  const stdout = "1 git@github.com:org/repo.git feat/x\n2 https://github.com/org/other main\nbad\n";
+test("summarize matches the source fork and returns the base repository", () => {
+  const repo = {
+    nameWithOwner: "org/repo",
+    pullRequests: {
+      nodes: ["other/repo", "me/repo"].map((nameWithOwner, index) => pr({
+        number: index + 1,
+        state: "OPEN",
+        head: { nodes: [] },
+        headRepository: { nameWithOwner },
+        isCrossRepository: true,
+      })),
+    },
+  };
+  const result = summarize(repo, "Me/Repo");
+  assert.equal(result.num, 2);
+  assert.equal(result.repo, "org/repo");
+  assert.equal(summarize(repo, "org/repo"), null);
+});
+
+test("parseKeyLines maps branches, source repos and base repos to places", () => {
+  const list = [["p1", "/a"], ["p2", "/b"], ["p3", "/c"]];
+  const stdout = [
+    "1 feat/x git@github.com:me/repo.git https://github.com/org/repo -",
+    "2 main https://github.com/org/other - -",
+    "3 main git@github.com:me/repo.git https://github.com/org/repo git@github.com:ORG/REPO.git",
+    "bad",
+  ].join("\n");
   assert.deepEqual(parseKeyLines(stdout, list), {
-    p1: "org/repo feat/x",
-    p2: "org/other main",
+    p1: ["me/repo", "feat/x", "me/repo", "org/repo"],
+    p2: ["org/other", "main", "org/other"],
+    p3: ["ORG/REPO", "main", "me/repo", "org/repo"],
   });
 });

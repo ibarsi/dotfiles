@@ -27,6 +27,8 @@ const deployEnv = (n) => `max1-dev-pr-${n}`;
 
 const PR_FRAGMENT = `fragment P on PullRequest {
   number url state isDraft reviewDecision mergeable
+  headRepository { nameWithOwner }
+  isCrossRepository
   author { login }
   mergeQueueEntry { state }
   reviews(last: 100) { nodes { author { login } submittedAt } }
@@ -47,12 +49,20 @@ const ICONS = {
   "✗": ["ci-triage", "CI failed — click to start a CI triage"],
 };
 
-// "<n> <url> <branch>" for the checkout in each folder argument: upstream branch
-// name when set. One exec per machine: herdr-core refuses more than 16 at once.
+// Emit the branch and the Git remotes for each checkout. Use the tracking branch
+// if it exists. Batch the lookups in one exec per machine.
 const KEYS_SH = `n=0; for d; do n=$((n+1)); (cd "$d" 2>/dev/null || exit
-url=$(git remote get-url origin 2>/dev/null) || exit
-if b=$(git rev-parse --abbrev-ref '@{u}' 2>/dev/null); then b=\${b#*/}; else b=$(git symbolic-ref --short -q HEAD) || exit; fi
-echo "$n $url $b"); done`;
+origin=$(git remote get-url origin 2>/dev/null) || exit
+upstream=$(git remote get-url upstream 2>/dev/null) || upstream=-
+tracking=-
+if b=$(git rev-parse --abbrev-ref '@{u}' 2>/dev/null); then
+  remote=\${b%%/*}
+  if [ "$remote" != origin ]; then tracking=$(git remote get-url "$remote" 2>/dev/null) || tracking=-; fi
+  b=\${b#*/}
+else
+  b=$(git symbolic-ref --short -q HEAD) || exit
+fi
+printf '%s %s %s %s %s\\n' "$n" "$b" "$origin" "$upstream" "$tracking"); done`;
 
 // "P <pid> <ppid>" per process, "L <pid> <port>" per listening TCP socket.
 // ss is Linux-only and Omarchy ships no lsof; macOS ships no ss.
@@ -149,7 +159,7 @@ function spacePlaces() {
   return out;
 }
 
-// place -> "owner/repo branch" for every place, one exec per machine. Machines
+// Map each place to its source repo, branch and candidate base repos. Machines
 // whose exec failed are listed in `failed` so their spaces keep their last values.
 async function prKeys(places) {
   const byMachine = {};
@@ -172,16 +182,18 @@ function refreshPrs(cx) {
       const places = spacePlaces();
       const all = [...new Set(Object.values(places).flat())];
       const { keyOf, failed } = await prKeys(all);
-      const keys = [...new Set(Object.values(keyOf).filter(Boolean))];
+      const keysByPlace = Object.fromEntries(Object.entries(keyOf).map(([pl, [source, branch, ...repos]]) =>
+        [pl, repos.map((repo) => JSON.stringify([source, branch, repo]))]));
+      const keys = [...new Set(Object.values(keysByPlace).flat())];
       if (!keys.length) return;
       const args = [], decl = [], q = [];
-      // One aliased repository() block per repo+branch keeps it one query however many spaces are open.
+      // Batch the candidate base repositories for all spaces in one query.
       keys.forEach((k, i) => {
-        const [slug, branch] = k.split(" ");
+        const [, branch, slug] = JSON.parse(k);
         const [owner, name] = slug.split("/");
         args.push("-f", `o${i}=${owner}`, "-f", `n${i}=${name}`, "-f", `b${i}=${branch}`);
         decl.push(`$o${i}: String!`, `$n${i}: String!`, `$b${i}: String!`);
-        let block = `r${i}: repository(owner: $o${i}, name: $n${i}) { pullRequests(headRefName: $b${i}, first: 5, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { ...P } }`;
+        let block = `r${i}: repository(owner: $o${i}, name: $n${i}) { nameWithOwner pullRequests(headRefName: $b${i}, first: 5, orderBy: {field: CREATED_AT, direction: DESC}) { nodes { ...P } }`;
         // ponytail: a new PR's deploy icon appears one refresh late; a second round-trip would close that gap
         if (prNums[k]) {
           args.push("-f", `e${i}=${deployEnv(prNums[k])}`);
@@ -191,29 +203,36 @@ function refreshPrs(cx) {
         q.push(block + " }");
       });
       const r = await gh(["api", "graphql", ...args, "-f", `query=query(${decl.join(", ")}) { ${q.join("\n")} } ${PR_FRAGMENT}`], { timeout: 30000 });
-      if (r.code !== 0) return;
-      const data = JSON.parse(r.stdout).data ?? {};
+      // GitHub can return data for accessible repos alongside errors for other repos.
+      const data = JSON.parse(r.stdout).data;
+      if (!data) return;
       const byKey = {};
       keys.forEach((k, i) => {
-        byKey[k] = summarize(data[`r${i}`]);
+        const repo = data[`r${i}`];
+        if (!repo?.pullRequests) return;
+        byKey[k] = summarize(repo, JSON.parse(k)[0]);
         if (byKey[k]?.open) prNums[k] = byKey[k].num;
+        else delete prNums[k];
       });
+      if (!Object.keys(byKey).length) return;
       const targets = {};
       for (const [id, pls] of Object.entries(places)) {
         if (pls.some((pl) => failed.has(JSON.parse(pl)[0]))) continue;
-        delete prs[id];
-        const withSummary = pls.map((pl) => ({ key: keyOf[pl], s: byKey[keyOf[pl]] })).filter((f) => f.s);
+        const withSummary = pls.flatMap((pl) =>
+          (keysByPlace[pl] ?? []).map((key) => ({ pl, summary: byKey[key] }))).filter(({ summary }) => summary);
         // A space can hold a main checkout beside a worktree: first pane branch with an open PR wins
-        const pick = withSummary.find((f) => f.s.open) ?? withSummary[0];
-        if (pick) prs[id] = pick.s;
+        const pick = withSummary.find(({ summary }) => summary.open) ?? withSummary[0];
+        if (pick) prs[id] = pick.summary;
+        else delete prs[id];
         // Panels need repo+branch even with no open PR: a local Kind deploy is branch-based.
         // machine and cwd travel too: the Kind cluster lives on the worktree's machine, and
         // mise pins kubectl/argocd per folder, so calls need that cwd to resolve them.
-        const anyPl = pls.find((pl) => keyOf[pl]);
-        if (anyPl) {
-          const [repo, branch] = keyOf[anyPl].split(" ");
-          const [machine, cwd] = JSON.parse(anyPl);
-          targets[id] = { repo, branch, pr: pick?.s.open ? pick.s.num : null, machine: machine || null, cwd };
+        const open = pick?.summary.open ? pick : null;
+        const place = open?.pl ?? pls.find((pl) => keyOf[pl]);
+        if (place) {
+          const [, branch, origin] = keyOf[place];
+          const [machine, cwd] = JSON.parse(place);
+          targets[id] = { repo: open?.summary.repo ?? origin, branch, pr: open?.summary.num ?? null, machine, cwd };
         }
       }
       publishTargets(targets);

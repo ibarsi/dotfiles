@@ -43,8 +43,13 @@ export function liveDeploy(gh, apps) {
   return ["॥", "△"].find((g) => glyphs.includes(g)) ?? "▲";
 }
 
-export function summarize(repo) {
-  const nodes = repo?.pullRequests?.nodes ?? [];
+export function summarize(repo, source) {
+  const sourceName = source.toLowerCase();
+  const nodes = (repo?.pullRequests?.nodes ?? []).filter((pr) => {
+    const head = pr.headRepository?.nameWithOwner;
+    // GitHub can omit the source repository after it is deleted.
+    return (head ?? (pr.isCrossRepository ? "" : repo.nameWithOwner))?.toLowerCase() === sourceName;
+  });
   const p = nodes.find((n) => n.state === "OPEN") ?? nodes[0];
   if (!p) return null;
   const ci = p.state === "MERGED"
@@ -54,16 +59,27 @@ export function summarize(repo) {
       : p.isDraft
         ? ""
         : CI[p.head.nodes[0]?.commit.statusCheckRollup?.state ?? ""] ?? "";
-  if (p.state !== "OPEN") return { num: p.number, url: p.url, ci, open: false };
+  const result = { repo: repo.nameWithOwner, num: p.number, url: p.url, ci, open: p.state === "OPEN" };
+  if (!result.open) return result;
   const deploy = DEPLOY[repo.deployments?.nodes?.[0]?.latestStatus?.state ?? ""] ?? "";
-  return { num: p.number, url: p.url, ci, open: true, status: prStatus(p), comments: hasComments(p), deploy };
+  return { ...result, status: prStatus(p), comments: hasComments(p), deploy };
 }
 
 export function parseKeyLines(stdout, list) {
+  const slug = (url) => /(?:^|[@/])github\.com[:/]([^/\s]+\/[^/\s]+?)(?:\.git)?$/i.exec(url)?.[1];
   const out = {};
   for (const line of (stdout ?? "").split("\n")) {
-    const m = /^(\d+) \S*github\.com[:/]([^/\s]+)\/(\S+?)(?:\.git)? (\S+)$/.exec(line);
-    if (m && list[m[1] - 1]) out[list[m[1] - 1][0]] = `${m[2]}/${m[3]} ${m[4]}`;
+    const [index, branch, originUrl, upstreamUrl, trackingUrl] = line.split(" ");
+    const place = list[Number(index) - 1]?.[0];
+    const origin = slug(originUrl);
+    if (!place || !branch || !origin) continue;
+    const source = slug(trackingUrl) ?? origin;
+    const upstream = slug(upstreamUrl);
+    const repos = [origin];
+    for (const repo of [upstream, source]) {
+      if (repo && !repos.some((base) => base.toLowerCase() === repo.toLowerCase())) repos.push(repo);
+    }
+    out[place] = [source, branch, ...repos];
   }
   return out;
 }
