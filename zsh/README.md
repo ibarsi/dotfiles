@@ -18,7 +18,9 @@ Homebrew supplies autosuggestions, syntax highlighting and FZF completion/keybin
 
 ## Updates
 
-`aiup` upgrades Claude Code, Codex and Grok Build through Homebrew, upgrades CodeBurn through mise, then runs `herdr-update` (herdr-core here and on Omen, plus a [Herdr app compatibility report](../herdr-app/README.md#updating)). Shared `upall` is documented under [system](../system/README.md#maintenance).
+`aiup` upgrades Claude Code, Codex, and TypeWhisper through Homebrew. It upgrades CodeBurn, Antigravity CLI (`agy`), and RTK through mise. It then runs `herdr-update` to update herdr-core on this Mac and connected machines and show a [Herdr app compatibility report](../herdr-app/README.md#updating).
+
+See [system maintenance](../system/README.md#maintenance) for `upall`.
 
 ## Dell monitor color reset
 

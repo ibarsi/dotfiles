@@ -2,7 +2,7 @@
 # zsh/aliases.zsh
 
 # macOS AI tool upgrades (Homebrew and mise).
-alias aiup='brew upgrade claude-code@latest codex grok-build && mise upgrade npm:codeburn && herdr-update'
+alias aiup='brew upgrade claude-code@latest codex typewhisper/tap/typewhisper && mise upgrade npm:codeburn agy rtk && herdr-update'
 
 # Reapply DCI-P3 on the Dell S3225QC after a reconnect.
 function ddpm-reset() {

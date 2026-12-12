@@ -1,6 +1,6 @@
 window.DOTFILES_DOCS_DATA = {
-  "git_revision": "fba7c47c7e944babbb8b3409913b0cd69a92a8f9",
-  "source_hash": "5522b154ad04",
+  "git_revision": "b33158ea0b52f5cd1b7d396517d2186cb3b51d3e",
+  "source_hash": "6819f64e48e4",
   "stats": {
     "aliases": 40,
     "functions": 20,
@@ -43,7 +43,7 @@ window.DOTFILES_DOCS_DATA = {
     },
     {
       "name": "aiup",
-      "command": "brew upgrade claude-code@latest codex grok-build && mise upgrade npm:codeburn && herdr-update",
+      "command": "brew upgrade claude-code@latest codex typewhisper/tap/typewhisper && mise upgrade npm:codeburn agy rtk && herdr-update",
       "group": "General",
       "source": "zsh/aliases.zsh",
       "source_kind": "zsh alias"
