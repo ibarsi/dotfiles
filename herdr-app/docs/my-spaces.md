@@ -16,7 +16,7 @@
 
 ## Status icons and agent launches
 
-All eight icons use a 24-unit SVG grid, 2-unit rounded strokes, and a 14 px size in fixed 24 px columns. The merge conflict icon starts `agyyolo --model gemini-4-hydrogen --effort medium -i /rebase` with the alias expanded. The CI failure icon starts `claude --dangerously-skip-permissions --model sonnet /ci-triage`. Both actions use `_lib/agents.js` to prevent duplicate sessions in the target space.
+All eight icons use a 24-unit SVG grid, 2-unit rounded strokes, and a 14 px size in fixed 24 px columns. The merge conflict icon starts `ccyolo --model haiku /rebase` with the alias expanded. The CI failure icon starts `claude --dangerously-skip-permissions --model sonnet /ci-triage`. Both actions use `_lib/agents.js` to prevent duplicate sessions in the target space.
 
 ## Clone markers
 
