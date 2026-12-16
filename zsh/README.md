@@ -18,7 +18,7 @@ Homebrew supplies autosuggestions, syntax highlighting and FZF completion/keybin
 
 ## Updates
 
-`aiup` upgrades Claude Code, Codex, and TypeWhisper through Homebrew. It upgrades CodeBurn, Antigravity CLI (`agy`), and RTK through mise. It then runs `herdr-update` to update herdr-core on this Mac and connected machines and show a [Herdr app compatibility report](../herdr-app/README.md#updating).
+`aiup` upgrades Claude Code, Codex, and TypeWhisper through Homebrew. It uses the official `typewhisper` cask. It upgrades CodeBurn, Antigravity CLI (`agy`), and RTK through mise. It then runs `herdr-update` to update herdr-core on this Mac and connected machines and show a [Herdr app compatibility report](../herdr-app/README.md#updating).
 
 See [system maintenance](../system/README.md#maintenance) for `upall`.
 

@@ -1,6 +1,6 @@
 window.DOTFILES_DOCS_DATA = {
-  "git_revision": "a3f73bf4bd66b3405e2cca1224d5e406549dc9f3",
-  "source_hash": "6819f64e48e4",
+  "git_revision": "17375a5e5b85fd2f03c132547b5876ce68f98a17",
+  "source_hash": "a3da0c87af9f",
   "stats": {
     "aliases": 40,
     "functions": 20,
@@ -43,7 +43,7 @@ window.DOTFILES_DOCS_DATA = {
     },
     {
       "name": "aiup",
-      "command": "brew upgrade claude-code@latest codex typewhisper/tap/typewhisper && mise upgrade npm:codeburn agy rtk && herdr-update",
+      "command": "brew upgrade claude-code@latest codex typewhisper && mise upgrade npm:codeburn agy rtk && herdr-update",
       "group": "General",
       "source": "zsh/aliases.zsh",
       "source_kind": "zsh alias"
@@ -1196,7 +1196,7 @@ window.DOTFILES_DOCS_DATA = {
       "wireshark-app\"    # GUI packet analysis",
       "raycast\"          # Productivity launcher",
       "claude-code@latest\" # Claude Code CLI (Anthropic)",
-      "typewhisper/tap/typewhisper",
+      "typewhisper",
       "font-fira-code-nerd-font\" # Nerd font for icons (eza/starship)"
     ]
   },
