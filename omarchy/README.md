@@ -14,7 +14,7 @@ The bootstrap resolves its repository root internally. It does not install packa
 
 1. Load the shared shell layer through [additive Bash](../bash/README.md).
 2. Add [Git aliases and optional delta](../git/README.md#configuration) without replacing the host config.
-3. Install [GitHub CLI aliases and extensions](../gh/README.md) when `gh` is available.
+3. Install [GitHub CLI aliases and extensions](../gh/README.md) when `gh` is available, plus the post-update hook that upgrades the extensions.
 4. Link [Gitmoji preferences](../gitmoji/README.md).
 5. Link [tmux](../tmux/README.md), preserving the Omarchy base configuration.
 6. Link the [local model endpoint units](../llama/README.md) (Inkling 2 Mini, started on demand) and enable its socket; no root is needed.

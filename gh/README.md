@@ -12,6 +12,8 @@ Both [macOS](../macos/README.md#bootstrap) and [Omarchy](../omarchy/README.md#bo
 
 Bootstrap installs missing extensions at their latest release and keeps existing installations. It skips GitHub CLI setup when `gh` is absent; install and authenticate the CLI with `gh auth login`, then rerun the installer. gh-stack requires GitHub CLI 2.0+ and Git 2.36+. gh-pr-artifact needs pull request artifacts, a GitHub preview feature, on the repository.
 
+On Omarchy, `gh/install.sh` also links [omarchy-post-update.hook](omarchy-post-update.hook) into `~/.config/omarchy/hooks/post-update.d/`. After `omarchy update`, the hook installs missing manifest entries and runs `gh extension upgrade --all`. It runs as your user, needs no sudo, and only warns if the upgrade fails.
+
 [`upall`](../system/README.md#maintenance) installs missing manifest entries, then runs `gh extension upgrade --all` on both platforms. This updates every installed extension, including local additions outside the manifest, subject to GitHub CLI's pinning and local-extension rules. Add local additions to the manifest to reproduce them on other hosts. Upgrade failures stop the remaining update steps. To update extensions independently:
 
 ```bash

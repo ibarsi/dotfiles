@@ -13,3 +13,9 @@ gh alias import --clobber "$DOTFILES_ROOT/gh/aliases.yml"
 mkdir -p "$HOME/.local/bin"
 ln -sfn "$DOTFILES_ROOT/gh/prv" "$HOME/.local/bin/prv"
 bash "$DOTFILES_ROOT/gh/install-extensions.sh"
+
+# Omarchy runs these after `omarchy update`; link the hook only on Omarchy hosts.
+if [ -d "$HOME/.config/omarchy/hooks" ]; then
+	mkdir -p "$HOME/.config/omarchy/hooks/post-update.d"
+	ln -sfn "$DOTFILES_ROOT/gh/omarchy-post-update.hook" "$HOME/.config/omarchy/hooks/post-update.d/gh-extensions.hook"
+fi
