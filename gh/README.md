@@ -8,9 +8,9 @@ Both [macOS](../macos/README.md#bootstrap) and [Omarchy](../omarchy/README.md#bo
 
 ## Extensions and updates
 
-[extensions.txt](extensions.txt) is the shared extension manifest, with one `owner/repository` per line. It currently tracks [github/gh-stack](https://github.com/github/gh-stack). Add new extensions here so another host installs them too. Blank lines and lines starting with `#` are ignored.
+[extensions.txt](extensions.txt) is the shared extension manifest, with one `owner/repository` per line. It currently tracks [github/gh-stack](https://github.com/github/gh-stack) and [github/gh-pr-artifact](https://github.com/github/gh-pr-artifact). Add new extensions here so another host installs them too. Blank lines and lines starting with `#` are ignored.
 
-Bootstrap installs missing extensions at their latest release and keeps existing installations. It skips GitHub CLI setup when `gh` is absent; install and authenticate the CLI with `gh auth login`, then rerun the installer. gh-stack requires GitHub CLI 2.0+ and Git 2.36+.
+Bootstrap installs missing extensions at their latest release and keeps existing installations. It skips GitHub CLI setup when `gh` is absent; install and authenticate the CLI with `gh auth login`, then rerun the installer. gh-stack requires GitHub CLI 2.0+ and Git 2.36+. gh-pr-artifact needs pull request artifacts, a GitHub preview feature, on the repository.
 
 [`upall`](../system/README.md#maintenance) installs missing manifest entries, then runs `gh extension upgrade --all` on both platforms. This updates every installed extension, including local additions outside the manifest, subject to GitHub CLI's pinning and local-extension rules. Add local additions to the manifest to reproduce them on other hosts. Upgrade failures stop the remaining update steps. To update extensions independently:
 
@@ -35,6 +35,18 @@ gh stack view
 ```
 
 See the [upstream guide](https://github.com/github/gh-stack#quick-start) for rebasing and syncing stacks.
+
+## Pull request artifacts
+
+`gh pr-artifact` attaches a Markdown or HTML document, such as a review report or a slide deck, to a pull request. The document appears in the pull request's **Artifacts** tab and is not committed to the repository. Publishing to an existing name replaces that artifact.
+
+```bash
+gh pr-artifact publish <pull-request-url> deck.html
+gh pr-artifact publish <pull-request-url> --name report --body-file report.md
+gh pr-artifact list <pull-request-url>
+```
+
+See the [GitHub documentation](https://docs.github.com/en/pull-requests/reference/pull-request-artifacts) for the flags and the preview limits.
 
 ## GitHub CLI Aliases
 
