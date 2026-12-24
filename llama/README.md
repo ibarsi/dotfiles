@@ -1,6 +1,6 @@
 # llama
 
-A local OpenAI-compatible model endpoint on `127.0.0.1:1234` for coding agents such as Pi. It serves
+An OpenAI-compatible model endpoint on `127.0.0.1:1234` for coding agents such as Pi. It can also serve the LAN. It runs
 [Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) on the Omen's RTX 5090. The first request
 starts the model, and the model leaves the GPU after 15 minutes without a request.
 
@@ -45,13 +45,13 @@ predictable. Prose gains about 2x.
 | `inkling/inkling-server` | not installed | Clones the recipe at a pinned commit into `~/src`, sets the serving options and runs the recipe's `start.sh` or `stop.sh`. |
 | `inkling/inkling.env` | not installed | The settings: the context window and the adapter flag. |
 
-`install.sh` links the units from `inkling/` and enables the socket. It needs no root. `bootstrap-omarchy.sh` calls it.
+`install.sh` links the units from `inkling/`, creates the API key if there is none, and enables the socket. It needs no root. `bootstrap-omarchy.sh` calls it.
 
 ## How a request flows
 
-1. A client, for example Pi, connects to `127.0.0.1:1234`.
+1. A client, for example Pi, connects to port 1234.
 2. If the model is not running, systemd starts `inkling.service`. The connection waits about 40 s while the
-   weights load and the recipe's smoke test passes.
+   weights load.
 3. The proxy forwards the connection to TensorFold on port 8888.
 4. After 15 minutes with no connection, the proxy exits, `inkling.service` stops, and the GPU memory is free.
 
@@ -126,8 +126,41 @@ depend on it.
 ## Using it from Pi
 
 The `inkling` provider in `~/.pi/agent/models.json` points at `http://127.0.0.1:1234/v1`, model
-`Inkling-2-Mini`, with `supportsReasoningEffort` on. Select it with `pi --model inkling/Inkling-2-Mini`. Use
+`Inkling-2-Mini`, with `supportsReasoningEffort` on. Its `apiKey` is a command that reads the key file:
+`!sed -n 's/^TENSORFOLD_API_KEY=//p' ~/.config/inkling/api.env`. Select it with `pi --model inkling/Inkling-2-Mini`. Use
 medium effort for coding: high thinks too long, and low is too shallow.
+
+## Using it from the LAN
+
+The LAN address and hostname are local settings. Keep them out of this repo.
+
+1. Reserve a fixed IP address for this machine in the router.
+2. Run `systemctl --user edit inkling.socket` and add the address. `FreeBind` lets the socket start at boot before the
+   network is up:
+
+   ```ini
+   [Socket]
+   ListenStream=<lan-ip>:1234
+   FreeBind=yes
+   ```
+
+3. Add `INKLING_ALLOWED_HOST=<hostname>` to `~/.config/inkling/api.env`. The server refuses a Host header that it does
+   not know, so clients must use this name and not the IP address.
+4. Open the port to the LAN only: `sudo ufw allow from <lan-subnet> to <lan-ip> port 1234 proto tcp`.
+5. Run `systemctl --user stop inkling` and `systemctl --user restart inkling.socket`.
+
+Then configure each client:
+
+| Setting | Value |
+|---------|-------|
+| Base URL | `http://<hostname>:1234/v1` |
+| Model | `Inkling-2-Mini` |
+| API key | The value in `~/.config/inkling/api.env` on the Omen |
+
+Set the client timeout above 60 s, because the first request loads the model. A client that connects more often
+than every 15 minutes, such as a health check, keeps the model on the GPU.
+
+To change the key, edit `~/.config/inkling/api.env` and run `systemctl --user stop inkling`.
 
 ## Operations
 
@@ -137,7 +170,8 @@ journalctl --user -u inkling.service -f          # start log, including the reci
 docker logs -f inkling2-mini-tf                  # engine log, prompt cache statistics
 systemctl --user stop inkling                    # free the GPU now; the next request starts it again
 systemctl --user disable --now inkling.socket    # turn the endpoint off
-curl -s http://127.0.0.1:8888/metrics            # live decode and prefill rates, while it runs
+# live decode and prefill rates, while it runs
+(. ~/.config/inkling/api.env && curl -s -H "Authorization: Bearer $TENSORFOLD_API_KEY" http://127.0.0.1:8888/metrics)
 ```
 
 ## Known problems
@@ -147,8 +181,8 @@ curl -s http://127.0.0.1:8888/metrics            # live decode and prefill rates
   sub-agent, set `INKLING_PARALLEL=2`. That costs about 2.5 GiB more VRAM and leaves 1 GiB of prompt cache.
 - **A start that fails is retried by each new connection.** If the model cannot load, for example because other
   GPU work took the VRAM, every request starts a 30 s attempt. Read `journalctl --user -u inkling.service`.
-- **The recipe's last step fails on Arch.** `start.sh` ends with a banner that runs `hostname -I`, which Arch's
-  `hostname` rejects (exit 64) after the server is up. `inkling-server` accepts the start when `/health` answers.
+- **The recipe's `start.sh` reports a failure after the server is up.** Its smoke test sends no API key, so the
+  server refuses it. `inkling-server` accepts the start when `/health` answers.
 - **The model always thinks.** Even at reasoning effort `none` it reasons briefly. Give requests a generous
   `max_tokens`.
 - **The recipe needs 8 GiB of free host RAM while it loads.** If other processes leave less, the load stops.
@@ -156,8 +190,11 @@ curl -s http://127.0.0.1:8888/metrics            # live decode and prefill rates
 
 ## Security
 
-The socket and the container bind `127.0.0.1` only, and the server has no API key. The recipe defaults to
-`0.0.0.0`, so `inkling-server` sets `HOST=127.0.0.1` itself and ignores a `HOST` or `PORT` from the shell. Do
-not change the bind address without adding `TENSORFOLD_API_KEY`.
+The socket listens on loopback, and on a LAN address if a local drop-in adds one. The container binds `127.0.0.1` only: the recipe defaults
+to `0.0.0.0`, so `inkling-server` sets `HOST=127.0.0.1` itself and ignores a `HOST` or `PORT` from the shell.
+
+Requests need the key in `~/.config/inkling/api.env` (mode 600, not in Git). `inkling-server` does not start the
+model without it. The traffic is plain HTTP, so do not forward the port to the internet. A connection loads the
+model before the server checks the key, so any host that can reach the port can start it.
 
 [Omarchy bootstrap](../omarchy/README.md) · [Repository index](../README.md)

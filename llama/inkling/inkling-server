@@ -24,7 +24,7 @@ fi
 	echo "inkling: warning: $RECIPE_DIR is not at the pinned $RECIPE_REF" >&2
 
 # The recipe reads the generic HOST and PORT, and defaults HOST to 0.0.0.0 with no API key. Pin both:
-# the container listens on loopback only, behind the socket on 127.0.0.1:1234.
+# the container listens on loopback only, behind the socket on port 1234.
 export HOST=127.0.0.1 PORT=8888
 export CONTEXT="$INKLING_CONTEXT" PARALLEL="$INKLING_PARALLEL" VISION=0
 # start.sh refuses to start without ~2 GiB of slack beyond what the engine needs. The engine sizes its prompt
@@ -41,9 +41,14 @@ if [[ "$INKLING_ADAPTER" == 1 ]]; then
 fi
 
 case "${1:-}" in
-	# start.sh ends with a banner that runs `hostname -I`, which Arch's hostname rejects (exit 64) after the
-	# server is already up. So the server's own health check decides.
-	start) "$RECIPE_DIR/start.sh" || curl -sf --max-time 5 "http://$HOST:$PORT/health" >/dev/null ;;
+	# start.sh exits non-zero after the server is already up: its smoke test sends no API key, and its banner
+	# runs `hostname -I`, which Arch's hostname rejects. So the server's own health check decides.
+	start)
+		# The socket can also listen on the LAN, so do not serve without a key.
+		: "${TENSORFOLD_API_KEY:?is not set; run llama/install.sh and start inkling.service}"
+		# On a loopback bind the server refuses other Host headers, so allow the LAN name if there is one.
+		"$RECIPE_DIR/start.sh" ${INKLING_ALLOWED_HOST:+--allowed-host "$INKLING_ALLOWED_HOST"} || curl -sf --max-time 5 "http://$HOST:$PORT/health" >/dev/null
+		;;
 	stop) exec "$RECIPE_DIR/stop.sh" ;;
 	*) echo "usage: inkling-server start|stop" >&2; exit 2 ;;
 esac
