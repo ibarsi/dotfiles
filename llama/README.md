@@ -64,17 +64,20 @@ first request after a reboot loads the model.
 |---------|---------|---------|
 | `INKLING_CONTEXT` | `131072` | Tokens in each context window. Keep the `contextWindow` of the `inkling` provider in `~/.pi/agent/models.json` equal to it. |
 | `INKLING_PARALLEL` | `1` | Requests served at the same time. Each one reserves a full window of VRAM. |
+| `INKLING_VISION` | `1` | `1` accepts PNG, JPEG and WebP images. It costs about 0.6 GiB of VRAM. |
 | `INKLING_ADAPTER` | `0` | `1` serves the checkpoint with the pi adapter merged in. |
 
 To apply a change, run `systemctl --user stop inkling`. The next request starts the model with the new settings.
 
-`inkling-server` also sets these recipe options: no vision (`VISION=0`) and loopback only.
+`inkling-server` also sets these recipe options: at most 20 images in a request, and loopback only. A chat sends its
+earlier images again with each message, so the recipe's limit of 4 is too low. All images in a request share 4096 tokens,
+so the model sees less detail in each one when there are many.
 
 ## VRAM budget
 
 With the default of one 131072-token stream, the container uses about 27 GiB of the 32 GiB card. Two streams use about 29.5 GiB (30.2 GiB in use, measured):
 
-- 24.9 GiB for the weights, the drafter and the engine.
+- 25.6 GiB for the weights, the drafter, the vision encoder and the engine. Without vision, it is 24.9 GiB.
 - 2.5 GiB for each context window (fp8 KV cache).
 - The prompt cache, which lets a follow-up turn skip the conversation it has already read. It is 3.2 GiB with one
   stream and 1 GiB with two.
