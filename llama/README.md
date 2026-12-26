@@ -179,9 +179,11 @@ systemctl --user disable --now inkling.socket    # turn the endpoint off
 
 ## Known problems
 
-- **A request that finds every stream busy is refused, not queued.** The server has one stream
-  (`INKLING_PARALLEL=1`), so a sub-agent request fails while the main agent runs. For a main agent plus one
-  sub-agent, set `INKLING_PARALLEL=2`. That costs about 2.5 GiB more VRAM and leaves 1 GiB of prompt cache.
+- **A request that finds every stream busy waits for its turn.** The server has one stream (`INKLING_PARALLEL=1`), so
+  a sub-agent waits while the main agent gets a reply. In a test, six requests waited 29 s behind a long reply, and all
+  of them succeeded. The recipe's README says that the server refuses them, but this build does not. To run a main agent
+  and one sub-agent at the same time, set `INKLING_PARALLEL=2`. That costs about 2.5 GiB more VRAM and leaves 1 GiB of
+  prompt cache.
 - **A start that fails is retried by each new connection.** If the model cannot load, for example because other
   GPU work took the VRAM, every request starts a 30 s attempt. Read `journalctl --user -u inkling.service`.
 - **The recipe's `start.sh` reports a failure after the server is up.** Its smoke test sends no API key, so the

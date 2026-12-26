@@ -20,7 +20,7 @@ for fragment in "${FRAGMENTS[@]}"; do
 	target="$CONFIG_DIR/git-$fragment.gitconfig"
 	ln -sfn "$DOTFILES_ROOT/git/$fragment.gitconfig" "$target"
 
-	if ! git config --global --get-all include.path 2>/dev/null | grep -Fqx "$target"; then
+	if ! grep -Fqx "$target" < <(git config --global --get-all include.path 2>/dev/null); then
 		git config --global --add include.path "$target"
 	fi
 done
